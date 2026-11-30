@@ -1,0 +1,7 @@
+project_id = "emmerys-lipa-african"
+
+[functions.pawapay-collection]
+verify_jwt = false
+
+[functions.pawapay-callback]
+verify_jwt = false
