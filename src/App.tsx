@@ -1,7 +1,4 @@
 import { supabase } from "./lib/supabase"
-
-// COLLE ÇA JUSTE APRÈS: import { supabase } from "./lib/supabase"
-
 console.log("VITE CHECK:", import.meta.env.VITE_SUPABASE_URL)
 
 const checkLipa = async () => {
