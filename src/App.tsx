@@ -1,22 +1,4 @@
 import { supabase } from "./lib/supabase"
-console.log("VITE CHECK:", import.meta.env.VITE_SUPABASE_URL)
-
-const checkLipa = async () => {
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return console.log("Pas connecté")
-  
-  const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle()
-  
-  if (!profile) {
-    console.log("Profil manquant, je le crée...")
-    await supabase.from("profiles").insert({ id: user.id, email: user.email })
-    await supabase.from("payment_settings").insert({ user_id: user.id })
-    location.reload()
-  } else {
-    console.log("Tout est OK", profile)
-  }
-}
-checkLipa()
 import SignupPage from './pages/SignupPage';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
