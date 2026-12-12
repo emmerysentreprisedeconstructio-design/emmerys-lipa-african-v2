@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Component, useEffect, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './lib/supabase';
 import SignupPage from './pages/SignupPage';
@@ -16,10 +16,35 @@ const publicMatch = currentPath.match(/^\/p\/([^/]+)$/);
 const isSettingsRoute = currentPath === '/parametres';
 const isSupportRoute = currentPath === '/support';
 
+class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+  state = { error: null as Error | null };
+
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <main style={{ padding: 24, fontFamily: 'sans-serif' }}>
+          <h1>Erreur d&apos;affichage</h1>
+          <pre style={{ whiteSpace: 'pre-wrap' }}>{String(this.state.error.message)}</pre>
+          <pre style={{ whiteSpace: 'pre-wrap', fontSize: 12 }}>
+            {String(this.state.error.stack || '').slice(0, 800)}
+          </pre>
+        </main>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
-  const [view, setView] = useState<'signup' | 'login'>(isAdminRoute || publicMatch || isSupportRoute || isSettingsRoute ? 'login' : 'signup');
+  const [view, setView] = useState<'signup' | 'login'>(
+    isAdminRoute || publicMatch || isSupportRoute || isSettingsRoute ? 'login' : 'signup',
+  );
 
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => {
@@ -44,9 +69,27 @@ export default function App() {
 
   if (publicMatch) return <PublicPaymentPage slug={decodeURIComponent(publicMatch[1])} />;
   if (isSupportRoute) return <SupportPage />;
-  if (session && isAdminRoute) return <AdminPage />;
-  if (session && isSettingsRoute) return <SettingsRoute userId={session.user.id} />;
-  if (session) return <DashboardPage userId={session.user.id} />;
+  if (session && isAdminRoute) {
+    return (
+      <ErrorBoundary>
+        <AdminPage />
+      </ErrorBoundary>
+    );
+  }
+  if (session && isSettingsRoute) {
+    return (
+      <ErrorBoundary>
+        <SettingsRoute userId={session.user.id} />
+      </ErrorBoundary>
+    );
+  }
+  if (session) {
+    return (
+      <ErrorBoundary>
+        <DashboardPage userId={session.user.id} />
+      </ErrorBoundary>
+    );
+  }
 
   return view === 'signup' ? (
     <SignupPage onGoToLogin={() => setView('login')} />
@@ -55,8 +98,21 @@ export default function App() {
   );
 }
 
-function SettingsRoute({userId}:{userId:string}) {
- const [profile,setProfile]=useState<any>(null);
- useEffect(()=>{void supabase.from('profiles').select('id,full_name,username,email,slug,country_code,phone,avatar_url,link_views,link_clicks,bio').eq('id',userId).maybeSingle().then(({data})=>setProfile(data));},[userId]);
- return profile ? <SettingsPage profile={profile}/> : <main className="grid min-h-screen place-items-center">Chargement des paramètres…</main>;
+function SettingsRoute({ userId }: { userId: string }) {
+  const [profile, setProfile] = useState<any>(null);
+
+  useEffect(() => {
+    void supabase
+      .from('profiles')
+      .select('id,full_name,username,email,slug,country_code,phone,avatar_url,link_views,link_clicks,bio')
+      .eq('id', userId)
+      .maybeSingle()
+      .then(({ data }) => setProfile(data));
+  }, [userId]);
+
+  return profile ? (
+    <SettingsPage profile={profile} />
+  ) : (
+    <main className="grid min-h-screen place-items-center">Chargement des paramètres…</main>
+  );
 }
