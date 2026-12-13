@@ -13,13 +13,15 @@ if (!supabaseUrl || !supabaseAnonKey) {
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
-// Adresse publique des liens de paiement : BASE_URL/nom-du-client
+// Adresse publique des liens de paiement : BASE_URL/p/nom-du-client
+// Si VITE_PUBLIC_BASE_URL n'est pas défini (ou vide), on utilise l'adresse réelle du site.
+// Le jour où tu achètes ton domaine, le lien change tout seul.
 export const PUBLIC_BASE_URL = (
-  (import.meta.env.VITE_PUBLIC_BASE_URL as string | undefined) ??
-  'http://emmerys-lipa.com'
+  (import.meta.env.VITE_PUBLIC_BASE_URL as string | undefined) ||
+  (typeof window !== 'undefined' ? window.location.origin : '')
 ).replace(/\/$/, '');
 
-// Même adresse sans http:// pour l'affichage (ex : emmerys-lipa.com)
+// Même adresse sans http:// pour l'affichage (ex : emmerys-lipa-african-v2.vercel.app)
 export const PUBLIC_HOST = PUBLIC_BASE_URL.replace(/^https?:\/\//, '');
 
 export const linkFor = (slug: string): string => `${PUBLIC_BASE_URL}/p/${slug}`;
