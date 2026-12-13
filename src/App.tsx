@@ -1,5 +1,5 @@
 import { Component, useEffect, useState, type ReactNode } from 'react';
-import { BrowserRouter, useLocation } from 'react-router-dom';
+import { BrowserRouter, useLocation, useNavigate } from 'react-router-dom';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './lib/supabase';
 import SignupPage from './pages/SignupPage';
@@ -35,6 +35,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
 
 function AppRoutes() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const currentPath = pathname.replace(/\/+$/, '') || '/';
   // Page secrète du patron : /admin (le contrôle d'accès réel est dans Supabase).
   const isAdminRoute = currentPath === '/admin';
@@ -79,6 +80,15 @@ function AppRoutes() {
   if (isSupportRoute) {
     return (
       <ErrorBoundary>
+        <div className="mx-auto max-w-3xl px-4 pt-4">
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="rounded-xl border border-violet-200 bg-white px-3.5 py-2 text-xs font-bold text-violet-900 transition hover:bg-violet-50"
+          >
+            ← Retour
+          </button>
+        </div>
         <SupportPage />
       </ErrorBoundary>
     );
