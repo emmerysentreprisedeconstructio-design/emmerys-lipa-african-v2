@@ -132,9 +132,27 @@ function SettingsRoute({ userId }: { userId: string }) {
       .then(({ data }) => setProfile(data));
   }, [userId]);
 
-  return profile ? (
-    <SettingsPage profile={profile} />
-  ) : (
-    <main className="grid min-h-screen place-items-center">Chargement des paramètres…</main>
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    window.location.assign('/');
+  };
+
+  if (!profile) {
+    return <main className="grid min-h-screen place-items-center">Chargement des paramètres…</main>;
+  }
+
+  return (
+    <>
+      <SettingsPage profile={profile} />
+      <div className="mx-auto max-w-xl px-4 pb-10">
+        <button
+          type="button"
+          onClick={() => void handleLogout()}
+          className="w-full rounded-xl bg-red-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-red-700"
+        >
+          Se déconnecter
+        </button>
+      </div>
+    </>
   );
 }
