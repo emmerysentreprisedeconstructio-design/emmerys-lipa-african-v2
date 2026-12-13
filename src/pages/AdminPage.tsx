@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { formatDate, formatMoney } from '../lib/format';
 import { supabase, type Withdrawal, type WithdrawalStatus } from '../lib/supabase';
@@ -584,3 +583,4 @@ export default function AdminPage() {
     </div>
   );
 }
+
