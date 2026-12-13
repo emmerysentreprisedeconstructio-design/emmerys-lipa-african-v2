@@ -1,4 +1,5 @@
 import { Component, useEffect, useState, type ReactNode } from 'react';
+import { BrowserRouter, useLocation } from 'react-router-dom';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './lib/supabase';
 import SignupPage from './pages/SignupPage';
@@ -8,13 +9,6 @@ import AdminPage from './pages/AdminPage';
 import PublicPaymentPage from './pages/PublicPaymentPage';
 import SettingsPage from './pages/SettingsPage';
 import SupportPage from './pages/SupportPage';
-
-// Page secrète du patron : /admin (le contrôle d'accès réel est dans Supabase).
-const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
-const isAdminRoute = currentPath === '/admin';
-const publicMatch = currentPath.match(/^\/p\/([^/]+)$/);
-const isSettingsRoute = currentPath === '/parametres';
-const isSupportRoute = currentPath === '/support';
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null };
@@ -39,7 +33,15 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
   }
 }
 
-export default function App() {
+function AppRoutes() {
+  const { pathname } = useLocation();
+  const currentPath = pathname.replace(/\/+$/, '') || '/';
+  // Page secrète du patron : /admin (le contrôle d'accès réel est dans Supabase).
+  const isAdminRoute = currentPath === '/admin';
+  const publicMatch = currentPath.match(/^\/p\/([^/]+)$/);
+  const isSettingsRoute = currentPath === '/parametres';
+  const isSupportRoute = currentPath === '/support';
+
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
   const [view, setView] = useState<'signup' | 'login'>(
@@ -67,8 +69,20 @@ export default function App() {
     );
   }
 
-  if (publicMatch) return <PublicPaymentPage slug={decodeURIComponent(publicMatch[1])} />;
-  if (isSupportRoute) return <SupportPage />;
+  if (publicMatch) {
+    return (
+      <ErrorBoundary>
+        <PublicPaymentPage slug={decodeURIComponent(publicMatch[1])} />
+      </ErrorBoundary>
+    );
+  }
+  if (isSupportRoute) {
+    return (
+      <ErrorBoundary>
+        <SupportPage />
+      </ErrorBoundary>
+    );
+  }
   if (session && isAdminRoute) {
     return (
       <ErrorBoundary>
@@ -95,6 +109,14 @@ export default function App() {
     <SignupPage onGoToLogin={() => setView('login')} />
   ) : (
     <LoginPage onGoToSignup={() => setView('signup')} />
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppRoutes />
+    </BrowserRouter>
   );
 }
 
