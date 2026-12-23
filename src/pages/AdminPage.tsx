@@ -1,4 +1,3 @@
-```tsx
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { formatDate, formatMoney } from '../lib/format';
 import { supabase } from '../lib/supabase';
@@ -101,8 +100,13 @@ function money(value: number, currency: string) {
   return formatMoney(Number(value || 0), currency || 'USD');
 }
 
-function shortId(value: string) {
-  return value ? `${value.slice(0, 8)}…` : '—';
+/* CORRECTION DE L'ERREUR DE LA LIGNE 105 */
+function shortId(value: string | null | undefined) {
+  if (typeof value !== 'string' || value.length === 0) {
+    return '—';
+  }
+
+  return value.substring(0, 8) + '…';
 }
 
 export default function AdminPage() {
@@ -1504,4 +1508,3 @@ function EmptyState({ text }: { text: string }) {
     </div>
   );
 }
-```
