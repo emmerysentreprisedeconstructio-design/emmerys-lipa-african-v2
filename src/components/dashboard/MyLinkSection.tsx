@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { formatNumber } from '../../lib/format';
 import { makeQrDataUrl } from '../../lib/qr';
@@ -9,9 +10,8 @@ import {
   smsUrl,
   whatsappUrl,
 } from '../../lib/share';
-import { PUBLIC_HOST, displayLinkFor, linkFor, type Profile } from '../../lib/supabase';
+import { displayLinkFor, linkFor, type Profile } from '../../lib/supabase';
 import { patternStyle } from '../../lib/theme';
-import RenameLinkModal from './RenameLinkModal';
 
 interface MyLinkSectionProps {
   profile: Profile;
@@ -21,12 +21,11 @@ interface MyLinkSectionProps {
 const BUTTON =
   'inline-flex items-center justify-center rounded-xl px-4 py-3.5 text-base font-extrabold text-center transition-transform active:scale-[0.98] focus:outline-none focus-visible:ring-4 focus-visible:ring-white/60';
 
-export default function MyLinkSection({ profile, onSlugChanged }: MyLinkSectionProps) {
+export default function MyLinkSection({ profile }: MyLinkSectionProps) {
   const link = linkFor(profile.slug);
 
   const [qrUrl, setQrUrl] = useState('');
   const [qrError, setQrError] = useState(false);
-  const [renaming, setRenaming] = useState(false);
   const [toast, setToast] = useState('');
   const toastTimer = useRef<number | undefined>(undefined);
 
@@ -38,7 +37,7 @@ export default function MyLinkSection({ profile, onSlugChanged }: MyLinkSectionP
 
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
-  // Le QR code est recréé automatiquement quand le lien change.
+  // Le QR code est créé automatiquement à partir du lien actuel.
   useEffect(() => {
     let cancelled = false;
     setQrError(false);
@@ -50,13 +49,18 @@ export default function MyLinkSection({ profile, onSlugChanged }: MyLinkSectionP
         console.error(error);
         if (!cancelled) setQrError(true);
       });
+
     return () => {
       cancelled = true;
     };
   }, [link]);
 
   async function copyLink() {
-    showToast((await copyToClipboard(link)) ? 'Lien copié.' : 'Copie impossible. Copie le lien à la main.');
+    showToast(
+      (await copyToClipboard(link))
+        ? 'Lien copié.'
+        : 'Copie impossible. Copie le lien à la main.',
+    );
   }
 
   async function shareTikTok() {
@@ -75,12 +79,19 @@ export default function MyLinkSection({ profile, onSlugChanged }: MyLinkSectionP
 
   async function shareQr() {
     if (!qrUrl) return;
+
     try {
       const blob = await (await fetch(qrUrl)).blob();
-      const file = new File([blob], `lipa-qr-${profile.slug}.png`, { type: 'image/png' });
+      const file = new File([blob], `lipa-qr-${profile.slug}.png`, {
+        type: 'image/png',
+      });
 
       if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: 'Mon QR code LIPA', text: shareMessage(link) });
+        await navigator.share({
+          files: [file],
+          title: 'Mon QR code LIPA',
+          text: shareMessage(link),
+        });
       } else {
         downloadQr();
         showToast('Partage indisponible sur cet appareil : le QR a été téléchargé.');
@@ -108,20 +119,23 @@ export default function MyLinkSection({ profile, onSlugChanged }: MyLinkSectionP
         >
           MON LINK
         </h2>
+
         <p className="mx-auto mt-3 max-w-md text-center text-base text-white/80 sm:text-lg">
           C’est ici que tu gagnes de l’argent. Partage ce lien partout.
         </p>
 
-        {/* 1. Le lien */}
+        {/* 1. Le lien actuel, sans possibilité de modification */}
         <div className="mt-9 rounded-2xl border-4 border-[#FFC800] bg-[#0B0B0B]/90 p-5 text-center sm:p-8">
           <p className="text-sm font-semibold text-white/70 sm:text-base">
             Emmerys Lipa African / {profile.username}
           </p>
+
           <p className="mt-2 break-all text-3xl font-black leading-tight text-[#FFC800] sm:text-5xl lg:text-6xl">
             {displayLinkFor(profile.slug)}
           </p>
         </div>
 
+        {/* 2. Boutons de partage */}
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
           <a
             href={whatsappUrl(link)}
@@ -131,6 +145,7 @@ export default function MyLinkSection({ profile, onSlugChanged }: MyLinkSectionP
           >
             Partager via WhatsApp
           </a>
+
           <a
             href={facebookUrl(link)}
             target="_blank"
@@ -139,6 +154,7 @@ export default function MyLinkSection({ profile, onSlugChanged }: MyLinkSectionP
           >
             Facebook
           </a>
+
           <button
             type="button"
             onClick={() => void shareTikTok()}
@@ -146,6 +162,7 @@ export default function MyLinkSection({ profile, onSlugChanged }: MyLinkSectionP
           >
             TikTok
           </button>
+
           <button
             type="button"
             onClick={() => void copyLink()}
@@ -153,12 +170,14 @@ export default function MyLinkSection({ profile, onSlugChanged }: MyLinkSectionP
           >
             Copier le lien
           </button>
+
           <a
             href={smsUrl(link)}
             className={`${BUTTON} border-2 border-[#FFC800] text-[#FFC800] hover:bg-[#FFC800]/15`}
           >
             Contacts
           </a>
+
           <button
             type="button"
             onClick={() => showToast('La boutique arrive bientôt.')}
@@ -168,7 +187,7 @@ export default function MyLinkSection({ profile, onSlugChanged }: MyLinkSectionP
           </button>
         </div>
 
-        {/* 2. Statistiques */}
+        {/* 3. Statistiques */}
         <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-5">
           <div className="rounded-2xl border-2 border-[#FFC800]/60 bg-white/5 p-4 text-center sm:p-6">
             <p className="text-5xl font-black text-[#FFC800] sm:text-6xl">
@@ -178,6 +197,7 @@ export default function MyLinkSection({ profile, onSlugChanged }: MyLinkSectionP
               fois que ton lien a été vu
             </p>
           </div>
+
           <div className="rounded-2xl border-2 border-[#FFC800]/60 bg-white/5 p-4 text-center sm:p-6">
             <p className="text-5xl font-black text-[#FFC800] sm:text-6xl">
               {formatNumber(profile.link_clicks)}
@@ -188,9 +208,10 @@ export default function MyLinkSection({ profile, onSlugChanged }: MyLinkSectionP
           </div>
         </div>
 
-        {/* 3. QR code */}
+        {/* 4. QR code */}
         <div className="mx-auto mt-10 max-w-md rounded-3xl bg-[#FFC800] p-5 text-center text-[#0B0B0B] sm:p-7">
           <h3 className="text-2xl font-black">Ton QR code</h3>
+
           <p className="mt-1 text-sm font-semibold text-[#0B0B0B]/75">
             Tes clients le scannent avec leur téléphone pour te payer.
           </p>
@@ -203,7 +224,13 @@ export default function MyLinkSection({ profile, onSlugChanged }: MyLinkSectionP
                 className="h-full w-full"
               />
             )}
-            {!qrUrl && !qrError && <span className="font-semibold text-[#0B0B0B]/60">Création du QR…</span>}
+
+            {!qrUrl && !qrError && (
+              <span className="font-semibold text-[#0B0B0B]/60">
+                Création du QR…
+              </span>
+            )}
+
             {qrError && (
               <span role="alert" className="px-4 font-semibold text-[#B3261E]">
                 Le QR code n’a pas pu être créé.
@@ -220,6 +247,7 @@ export default function MyLinkSection({ profile, onSlugChanged }: MyLinkSectionP
             >
               Partager le QR
             </button>
+
             <button
               type="button"
               onClick={downloadQr}
@@ -230,32 +258,9 @@ export default function MyLinkSection({ profile, onSlugChanged }: MyLinkSectionP
             </button>
           </div>
         </div>
-
-        {/* 4. Personnalisation */}
-        <div className="mx-auto mt-10 max-w-md text-center">
-          <button
-            type="button"
-            onClick={() => setRenaming(true)}
-            className={`${BUTTON} w-full border-2 border-white text-white hover:bg-white/10`}
-          >
-            Changez le nom du lien
-          </button>
-          <p className="mt-2 text-sm text-white/65">Exemple : {PUBLIC_HOST}/mon-nom</p>
-        </div>
       </div>
 
-      {renaming && (
-        <RenameLinkModal
-          currentSlug={profile.slug}
-          onClose={() => setRenaming(false)}
-          onRenamed={(newSlug) => {
-            setRenaming(false);
-            onSlugChanged(newSlug);
-            showToast('Ton lien a été changé.');
-          }}
-        />
-      )}
-
+      {/* Message de confirmation */}
       <div
         role="status"
         aria-live="polite"
