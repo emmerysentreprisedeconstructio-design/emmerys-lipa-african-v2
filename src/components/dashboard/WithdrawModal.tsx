@@ -15,8 +15,6 @@ interface WithdrawModalProps {
   onRequested: () => void;
 }
 
-// Devises internationales : codes ISO 4217.
-// Les devises non encore prises en charge restent visibles mais désactivées.
 const ALL_CURRENCY_CODES = [
   'AED', 'AFN', 'ALL', 'AMD', 'ANG', 'AOA', 'ARS', 'AUD', 'AWG', 'AZN',
   'BAM', 'BBD', 'BDT', 'BGN', 'BHD', 'BIF', 'BMD', 'BND', 'BOB', 'BRL',
@@ -37,10 +35,6 @@ const ALL_CURRENCY_CODES = [
 ] as const;
 
 const supportedCurrencies = new Set<string>(CURRENCIES);
-
-const currencyNames = new Intl.DisplayNames(['fr'], {
-  type: 'currency',
-});
 
 const SERVER_ERRORS: Record<string, string> = {
   insufficient_balance: 'Solde insuffisant pour ce montant.',
@@ -63,18 +57,15 @@ export default function WithdrawModal({
   onRequested,
 }: WithdrawModalProps) {
   const amountRef = useRef<HTMLInputElement>(null);
-
   const [name, setName] = useState(profile.full_name);
   const [verifiedNumber, setVerifiedNumber] = useState('');
   const [loadingNumber, setLoadingNumber] = useState(true);
   const [numberLoadError, setNumberLoadError] = useState('');
-
   const [amount, setAmount] = useState('');
   const [currency, setCurrency] = useState<Currency>('USD');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
-  // Charger exclusivement le numéro validé par l'administration.
   useEffect(() => {
     let cancelled = false;
 
@@ -92,13 +83,9 @@ export default function WithdrawModal({
       if (cancelled) return;
 
       if (queryError) {
-        setNumberLoadError(
-          'Impossible de charger ton numéro validé. Réessaie plus tard.',
-        );
+        setNumberLoadError('Impossible de charger ton numéro validé. Réessaie plus tard.');
       } else if (!data?.payout_number?.trim()) {
-        setNumberLoadError(
-          'Aucun numéro Mobile Money validé. Contacte l’administration pour faire vérifier ton numéro.',
-        );
+        setNumberLoadError('Aucun numéro Mobile Money validé. Contacte l’administration.');
       } else {
         setVerifiedNumber(data.payout_number.trim());
       }
@@ -128,7 +115,6 @@ export default function WithdrawModal({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
     if (saving) return;
 
     if (!name.trim()) {
@@ -137,9 +123,7 @@ export default function WithdrawModal({
     }
 
     if (!verifiedNumber) {
-      setError(
-        'Aucun numéro Mobile Money validé. Contacte l’administration.',
-      );
+      setError('Aucun numéro Mobile Money validé. Contacte l’administration.');
       return;
     }
 
@@ -151,9 +135,7 @@ export default function WithdrawModal({
     }
 
     if (value > available) {
-      setError(
-        `Solde insuffisant : tu as ${formatMoney(available, currency)}.`,
-      );
+      setError(`Solde insuffisant : tu as ${formatMoney(available, currency)}.`);
       return;
     }
 
@@ -207,8 +189,7 @@ export default function WithdrawModal({
         </h2>
 
         <p className="mt-1 text-sm text-[#0B0B0B]/70">
-          L’argent n’est pas envoyé tout de suite : ta demande est vérifiée
-          puis payée sur ton numéro Mobile Money validé.
+          L’argent n’est pas envoyé tout de suite : ta demande est vérifiée puis payée sur ton numéro Mobile Money validé.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
@@ -216,7 +197,6 @@ export default function WithdrawModal({
             <label htmlFor="withdraw-name" className="mb-1.5 block text-sm font-bold">
               Ton nom
             </label>
-
             <input
               id="withdraw-name"
               type="text"
@@ -228,21 +208,13 @@ export default function WithdrawModal({
           </div>
 
           <div>
-            <label
-              htmlFor="withdraw-number"
-              className="mb-1.5 block text-sm font-bold"
-            >
+            <label htmlFor="withdraw-number" className="mb-1.5 block text-sm font-bold">
               Numéro Mobile Money validé par l’administration
             </label>
-
             <input
               id="withdraw-number"
               type="tel"
-              value={
-                loadingNumber
-                  ? 'Chargement du numéro...'
-                  : verifiedNumber
-              }
+              value={loadingNumber ? 'Chargement du numéro...' : verifiedNumber}
               readOnly
               disabled
               className={`${inputClass} bg-gray-100`}
@@ -263,13 +235,9 @@ export default function WithdrawModal({
 
           <div className="flex gap-3">
             <div className="min-w-0 flex-1">
-              <label
-                htmlFor="withdraw-amount"
-                className="mb-1.5 block text-sm font-bold"
-              >
+              <label htmlFor="withdraw-amount" className="mb-1.5 block text-sm font-bold">
                 Montant
               </label>
-
               <input
                 id="withdraw-amount"
                 ref={amountRef}
@@ -281,21 +249,15 @@ export default function WithdrawModal({
                   setAmount(event.target.value);
                   setError('');
                 }}
-                aria-describedby={
-                  error ? 'withdraw-error' : 'withdraw-available'
-                }
+                aria-describedby={error ? 'withdraw-error' : 'withdraw-available'}
                 className={inputClass}
               />
             </div>
 
-            <div className="w-32 shrink-0">
-              <label
-                htmlFor="withdraw-currency"
-                className="mb-1.5 block text-sm font-bold"
-              >
+            <div className="w-28 shrink-0">
+              <label htmlFor="withdraw-currency" className="mb-1.5 block text-sm font-bold">
                 Devise
               </label>
-
               <select
                 id="withdraw-currency"
                 value={currency}
@@ -305,27 +267,15 @@ export default function WithdrawModal({
                 }}
                 className={inputClass}
               >
-                {ALL_CURRENCY_CODES.map((code) => {
-                  const supported = supportedCurrencies.has(code);
-
-                  let label = code;
-
-                  try {
-                    label = currencyNames.of(code) || code;
-                  } catch {
-                    label = code;
-                  }
-
-                  return (
-                    <option
-                      key={code}
-                      value={code}
-                      disabled={!supported}
-                    >
-                      {label} ({code}){supported ? '' : ' - Indisponible'}
-                    </option>
-                  );
-                })}
+                {ALL_CURRENCY_CODES.map((code) => (
+                  <option
+                    key={code}
+                    value={code}
+                    disabled={!supportedCurrencies.has(code)}
+                  >
+                    {code}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
@@ -334,17 +284,8 @@ export default function WithdrawModal({
             Disponible : {formatMoney(available, currency)}
           </p>
 
-          <p className="text-xs text-[#0B0B0B]/60">
-            Les devises grisées ne sont pas encore prises en charge pour les
-            retraits.
-          </p>
-
           {error && (
-            <p
-              id="withdraw-error"
-              role="alert"
-              className="text-sm font-semibold text-[#B3261E]"
-            >
+            <p id="withdraw-error" role="alert" className="text-sm font-semibold text-[#B3261E]">
               {error}
             </p>
           )}
@@ -357,7 +298,6 @@ export default function WithdrawModal({
             >
               Annuler
             </button>
-
             <button
               type="submit"
               disabled={saving || loadingNumber || !verifiedNumber}
