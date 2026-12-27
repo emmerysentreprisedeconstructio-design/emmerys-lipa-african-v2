@@ -301,7 +301,7 @@ export default function HomePage({
         id="apropos"
         className="lipa-welcome"
       >
-        <h1>LIPA AFRICAN — ALL FOR APP</h1>
+        <h1>LIPA AFRICAN</h1>
         <p>
           Une plateforme conçue pour accompagner
           les artistes, les entrepreneurs et les
