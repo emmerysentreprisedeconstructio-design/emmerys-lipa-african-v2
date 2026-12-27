@@ -53,9 +53,9 @@ function ageFrom(dateStr: string): number {
   return age;
 }
 
-// Retire le code ISO s'il est inclus dans le nom visible du pays.
 function getCountryDisplayName(name: string, code: string): string {
   const escapedCode = code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
   return name
     .replace(new RegExp(`\\s*\\(?${escapedCode}\\)?\\s*`, 'gi'), ' ')
     .replace(/\s+/g, ' ')
@@ -70,7 +70,8 @@ function validate(form: FormState): Errors {
   }
 
   if (form.username.trim().length < 3) {
-    errors.username = 'Le nom professionnel doit contenir au moins 3 caractères.';
+    errors.username =
+      'Le nom professionnel doit contenir au moins 3 caractères.';
   }
 
   if (!EMAIL_RE.test(form.email.trim())) {
@@ -122,6 +123,7 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
   const [form, setForm] = useState<FormState>(INITIAL);
   const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   const country = findCountry(form.countryCode);
@@ -141,10 +143,41 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
   const describedBy = (id: string, hasError: boolean) =>
     hasError ? `${id}-error` : undefined;
 
+  async function handleGoogleSignup() {
+    if (loading || googleLoading) return;
+
+    setGoogleLoading(true);
+    setErrors({});
+
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.origin,
+        },
+      });
+
+      if (error) {
+        console.error('Erreur de connexion Google :', error);
+        setErrors({
+          form:
+            'La connexion avec Google a échoué. Vérifie ta connexion et réessaie.',
+        });
+        setGoogleLoading(false);
+      }
+    } catch (unexpected) {
+      console.error(unexpected);
+      setErrors({
+        form: 'Impossible de contacter Google. Réessaie dans un instant.',
+      });
+      setGoogleLoading(false);
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (loading) return;
+    if (loading || googleLoading) return;
 
     const found = validate(form);
     setErrors(found);
@@ -544,10 +577,59 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || googleLoading}
               className="w-full rounded-md bg-[#F5B21B] px-6 py-4 text-base font-bold text-[#202020] shadow-sm transition hover:bg-[#E5A20D] focus:outline-none focus:ring-4 focus:ring-[#F5B21B]/30 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? 'Création de votre compte…' : 'Créer mon compte'}
+            </button>
+
+            <div className="my-5 flex items-center gap-4">
+              <div className="h-px flex-1 bg-gray-200" />
+              <span className="text-xs font-medium uppercase text-gray-400">
+                Ou
+              </span>
+              <div className="h-px flex-1 bg-gray-200" />
+            </div>
+
+            <button
+              type="button"
+              onClick={handleGoogleSignup}
+              disabled={loading || googleLoading}
+              className="flex w-full items-center justify-center gap-3 rounded-md border border-gray-300 bg-white px-6 py-4 text-sm font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-gray-200 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {googleLoading ? (
+                'Connexion à Google…'
+              ) : (
+                <>
+                  <svg
+                    className="h-5 w-5"
+                    viewBox="0 0 48 48"
+                    aria-hidden="true"
+                  >
+                    <path
+                      fill="#EA4335"
+                      d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+                      transform="translate(0 4)"
+                    />
+                    <path
+                      fill="#4285F4"
+                      d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.77 7.18l7.73 6C44.4 37.8 46.98 31.7 46.98 24.55z"
+                    />
+                    <path
+                      fill="#FBBC05"
+                      d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19z"
+                      transform="translate(0 4)"
+                    />
+                    <path
+                      fill="#34A853"
+                      d="M24 48c6.48 0 11.93-2.13 15.9-5.8l-7.73-6c-2.15 1.45-4.92 2.3-8.17 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+                      transform="translate(0 -4)"
+                    />
+                  </svg>
+
+                  Continuer avec Google
+                </>
+              )}
             </button>
 
             <p className="mt-5 text-center text-sm text-gray-600">
