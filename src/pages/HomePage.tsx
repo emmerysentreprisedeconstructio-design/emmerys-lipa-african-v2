@@ -221,13 +221,6 @@ export default function HomePage({
           <a href="#solutions">Nos solutions</a>
           <a href="#apropos">À propos</a>
           <a href="#support">Support</a>
-
-          <button
-            className="lipa-button lipa-green"
-            onClick={onCreateAccount}
-          >
-            Créer un compte
-          </button>
         </nav>
       </header>
 
@@ -255,7 +248,7 @@ export default function HomePage({
             className="lipa-button lipa-yellow"
             onClick={onCreateAccount}
           >
-            Créer un compte →
+            Créer un compte
           </button>
 
           <button
@@ -314,20 +307,13 @@ export default function HomePage({
           les artistes, les entrepreneurs et les
           commerçants africains.
         </p>
-
-        <button
-          className="lipa-button lipa-yellow"
-          onClick={onCreateAccount}
-        >
-          Rejoindre LIPA AFRICAN →
-        </button>
       </section>
 
       <footer
         id="support"
         className="lipa-footer"
       >
-        <strong>LIPA AFRICAN — ALL FOR APP</strong>
+        <strong>LIPA AFRICAN</strong>
         <br />
         Ensemble, faisons grandir l'Afrique !
         <br />
