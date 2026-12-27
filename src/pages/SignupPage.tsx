@@ -597,11 +597,7 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
           </form>
         </div>
 
-        <p className="mt-6 text-center text-xs text-gray-400">
-          © {new Date().getFullYear()} LIPA AFRICAN. Tous droits réservés.
-        </p>
-
-        {/* Boutons Google et e-mail déplacés tout en bas */}
+        {/* Boutons de connexion tout en bas */}
         <div className="mx-auto mt-8 max-w-5xl space-y-3">
           <button
             type="button"
@@ -660,6 +656,11 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
             Continuer avec e-mail
           </button>
         </div>
+
+        {/* Copyright : dernier élément de la page */}
+        <p className="mt-8 pb-6 text-center text-xs text-gray-400">
+          © {new Date().getFullYear()} LIPA AFRICAN. Tous droits réservés.
+        </p>
       </div>
     </main>
   );
