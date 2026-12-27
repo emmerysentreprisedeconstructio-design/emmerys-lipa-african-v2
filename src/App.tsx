@@ -9,6 +9,7 @@ import AdminPage from './pages/AdminPage';
 import PublicPaymentPage from './pages/PublicPaymentPage';
 import SettingsPage from './pages/SettingsPage';
 import SupportPage from './pages/SupportPage';
+import LegalPage from './pages/LegalPage';
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null };
@@ -42,6 +43,14 @@ function AppRoutes() {
   const publicMatch = currentPath.match(/^\/p\/([^/]+)$/);
   const isSettingsRoute = currentPath === '/parametres';
   const isSupportRoute = currentPath === '/support';
+  const legalKind =
+    currentPath === '/conditions'
+      ? 'conditions'
+      : currentPath === '/confidentialite'
+        ? 'confidentialite'
+        : currentPath === '/mentions-legales'
+          ? 'mentions'
+          : null;
 
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
@@ -61,6 +70,15 @@ function AppRoutes() {
 
     return () => listener.subscription.unsubscribe();
   }, []);
+
+  // Pages légales : accessibles à tout le monde, sans connexion.
+  if (legalKind) {
+    return (
+      <ErrorBoundary>
+        <LegalPage kind={legalKind} />
+      </ErrorBoundary>
+    );
+  }
 
   if (!ready) {
     return (
