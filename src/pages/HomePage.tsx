@@ -332,7 +332,7 @@ export default function HomePage({
         id="apropos"
         className="lipa-welcome"
       >
-        <h1>LIPA AFRICAN — ALL FOR APP</h1>
+        <h1>LIPA AFRICAN ALL FOR APP</h1>
 
         <p>
           Une plateforme conçue pour accompagner
@@ -345,7 +345,7 @@ export default function HomePage({
         id="support"
         className="lipa-footer"
       >
-        <strong>LIPA AFRICAN — ALL FOR APP</strong>
+        <strong>LIPA AFRICAN ALL FOR APP</strong>
         <br />
 
         Support et assistance
