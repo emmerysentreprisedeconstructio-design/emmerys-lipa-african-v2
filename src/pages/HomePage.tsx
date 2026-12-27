@@ -178,10 +178,11 @@ export default function HomePage({
         .lipa-phone {
           display: inline-block;
           color: #f4c900;
-          font-size: 22px;
+          font-size: 18px;
           font-weight: 900;
           text-decoration: none;
           margin: 5px 0;
+          overflow-wrap: anywhere;
         }
 
         .lipa-phone:hover {
@@ -350,14 +351,14 @@ export default function HomePage({
         Support et assistance
         <br />
 
-        Téléphone :
+        Adresse e-mail :
         <br />
 
         <a
           className="lipa-phone"
-          href="tel:+25766773574"
+          href="mailto:support.lipaafrican@gmail.com"
         >
-          +257 66 77 35 74
+          support.lipaafrican@gmail.com
         </a>
 
         <br />
