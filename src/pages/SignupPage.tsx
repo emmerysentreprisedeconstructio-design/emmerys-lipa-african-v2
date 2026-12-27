@@ -315,53 +315,6 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
         <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
           <div className="h-1.5 bg-[#0A3B2C]" />
 
-          <div className="p-5 pb-0 sm:px-9 sm:pt-9">
-            <button
-              type="button"
-              onClick={handleGoogleSignup}
-              disabled={loading || googleLoading}
-              className="flex w-full items-center justify-center gap-3 rounded-md border border-gray-300 bg-white px-6 py-4 text-sm font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-gray-200 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {googleLoading ? (
-                'Connexion à Google…'
-              ) : (
-                <>
-                  <svg
-                    className="h-5 w-5"
-                    viewBox="0 0 48 48"
-                    aria-hidden="true"
-                  >
-                    <path
-                      fill="#EA4335"
-                      d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
-                      transform="translate(0 4)"
-                    />
-                    <path
-                      fill="#4285F4"
-                      d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.77 7.18l7.73 6C44.4 37.8 46.98 31.7 46.98 24.55z"
-                    />
-                    <path
-                      fill="#FBBC05"
-                      d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19z"
-                      transform="translate(0 4)"
-                    />
-                    <path
-                      fill="#34A853"
-                      d="M24 48c6.48 0 11.93-2.13 15.9-5.8l-7.73-6c-2.15 1.45-4.92 2.3-8.17 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
-                      transform="translate(0 -4)"
-                    />
-                  </svg>
-
-                  Continuer avec Google
-                </>
-              )}
-            </button>
-
-            <h2 className="mt-7 border-b border-gray-200 pb-3 text-base font-bold text-gray-900">
-              E-mail
-            </h2>
-          </div>
-
           <form
             onSubmit={handleSubmit}
             noValidate
@@ -625,9 +578,69 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
             <button
               type="submit"
               disabled={loading || googleLoading}
-              className="w-full rounded-md bg-[#F5B21B] px-6 py-4 text-base font-bold text-[#202020] shadow-sm transition hover:bg-[#E5A20D] focus:outline-none focus:ring-4 focus:ring-[#F5B21B]/30 disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-3 rounded-md bg-[#F5B21B] px-6 py-4 text-base font-bold text-[#202020] shadow-sm transition hover:bg-[#E5A20D] focus:outline-none focus:ring-4 focus:ring-[#F5B21B]/30 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {loading ? 'Création de votre compte…' : 'Créer mon compte'}
+              {loading ? (
+                'Création de votre compte…'
+              ) : (
+                <>
+                  <svg
+                    className="h-5 w-5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="3" y="5" width="18" height="14" rx="2" />
+                    <path d="m3 7 9 6 9-6" />
+                  </svg>
+                  Continuer avec e-mail
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleGoogleSignup}
+              disabled={loading || googleLoading}
+              className="mt-4 flex w-full items-center justify-center gap-3 rounded-md border border-gray-300 bg-white px-6 py-4 text-sm font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-gray-200 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {googleLoading ? (
+                'Connexion à Google…'
+              ) : (
+                <>
+                  <svg
+                    className="h-5 w-5"
+                    viewBox="0 0 48 48"
+                    aria-hidden="true"
+                  >
+                    <path
+                      fill="#EA4335"
+                      d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+                      transform="translate(0 4)"
+                    />
+                    <path
+                      fill="#4285F4"
+                      d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.77 7.18l7.73 6C44.4 37.8 46.98 31.7 46.98 24.55z"
+                    />
+                    <path
+                      fill="#FBBC05"
+                      d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19z"
+                      transform="translate(0 4)"
+                    />
+                    <path
+                      fill="#34A853"
+                      d="M24 48c6.48 0 11.93-2.13 15.9-5.8l-7.73-6c-2.15 1.45-4.92 2.3-8.17 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+                      transform="translate(0 -4)"
+                    />
+                  </svg>
+
+                  Continuer avec Google
+                </>
+              )}
             </button>
 
             <p className="mt-5 text-center text-sm text-gray-600">
