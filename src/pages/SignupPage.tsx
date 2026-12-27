@@ -37,7 +37,7 @@ const INITIAL: FormState = {
 };
 
 function ageFrom(dateStr: string): number {
-  const birth = new Date(`${dateStr}T00:00:00`);
+  const birth = new Date(dateStr);
   const now = new Date();
 
   let age = now.getFullYear() - birth.getFullYear();
@@ -61,7 +61,7 @@ function validate(form: FormState): Errors {
   }
 
   if (form.username.trim().length < 3) {
-    errors.username = 'Le nom d’utilisateur doit avoir au moins 3 caractères.';
+    errors.username = 'Le nom professionnel doit contenir au moins 3 caractères.';
   }
 
   if (!EMAIL_RE.test(form.email.trim())) {
@@ -91,7 +91,7 @@ function validate(form: FormState): Errors {
   const phoneDigits = form.phone.replace(/\D/g, '');
 
   if (phoneDigits.length < 6 || phoneDigits.length > 14) {
-    errors.phone = 'Entre un numéro valide de 6 à 14 chiffres.';
+    errors.phone = 'Entre un numéro de téléphone valide.';
   }
 
   if (
@@ -100,7 +100,7 @@ function validate(form: FormState): Errors {
     !/\d/.test(form.password)
   ) {
     errors.password =
-      'Le mot de passe doit contenir au moins 8 caractères, des lettres et des chiffres.';
+      'Le mot de passe doit avoir au moins 8 caractères, avec des lettres et des chiffres.';
   }
 
   if (form.confirmPassword !== form.password) {
@@ -134,15 +134,8 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
       }));
     };
 
-  const describedBy = (
-    id: string,
-    hasError: boolean,
-    hasHint = false
-  ) => {
-    if (hasError) return `${id}-error`;
-    if (hasHint) return `${id}-hint`;
-    return undefined;
-  };
+  const describedBy = (id: string, hasError: boolean) =>
+    hasError ? `${id}-error` : undefined;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -189,7 +182,8 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
           message.includes('registered')
         ) {
           setErrors({
-            email: 'Cet e-mail possède déjà un compte. Connecte-toi.',
+            email:
+              'Cet e-mail a déjà un compte. Clique sur Connexion pour te connecter.',
           });
         } else if (error.status === 429) {
           setErrors({
@@ -197,7 +191,8 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
           });
         } else {
           setErrors({
-            form: 'Ton compte n’a pas pu être créé. Vérifie ta connexion et réessaie.',
+            form:
+              'Ton compte n’a pas pu être créé. Vérifie ta connexion et réessaie.',
           });
         }
 
@@ -206,7 +201,8 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
 
       if (!data.session) {
         setErrors({
-          form: 'Compte créé. Une confirmation par e-mail est nécessaire avant de continuer. Vérifie ta boîte de réception.',
+          form:
+            'Compte créé, mais une confirmation de ton adresse e-mail est encore nécessaire.',
         });
         return;
       }
@@ -228,131 +224,157 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
     }
   }
 
-  const fieldClass = (hasError: boolean) =>
-    `${inputClass(hasError)} !min-h-[48px] !rounded-xl !border-[#DCE5DE] !bg-[#FAFCFA] !px-4 !text-[15px] focus:!border-[#176B48] focus:!ring-2 focus:!ring-[#176B48]/10`;
+  const sectionTitle =
+    'mb-5 flex items-center gap-3 border-b border-gray-200 pb-3';
+
+  const numberStyle =
+    'flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0A3B2C] text-sm font-bold text-white';
 
   return (
-    <main className="min-h-screen bg-[#F3F7F4] px-4 py-7 sm:px-6 sm:py-10">
-      <div className="mx-auto w-full max-w-2xl">
-
-        <header className="mb-7 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0B3D2E] text-xl font-black text-[#F4B942] shadow-sm">
+    <main className="min-h-screen bg-[#F5F6F7] text-[#222222]">
+      {/* En-tête */}
+      <header className="border-b border-gray-200 bg-white">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
+          <div className="flex items-center gap-2">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0A3B2C] text-lg font-black text-[#F5B21B]">
               L
             </div>
 
             <div>
-              <p className="text-xl font-black tracking-[0.12em] text-[#0B3D2E]">
+              <p className="text-xl font-black tracking-tight text-[#0A3B2C]">
                 LIPA AFRICAN
               </p>
-              <p className="text-xs font-medium text-[#718078]">
-                La plateforme de paiement des créateurs
+              <p className="text-[10px] font-semibold uppercase tracking-[2px] text-gray-500">
+                Paiements africains
               </p>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onGoToLogin}
-            className="rounded-xl border border-[#D7E2DA] bg-white px-4 py-2.5 text-sm font-bold text-[#0B3D2E] transition hover:border-[#0B3D2E] hover:bg-[#F7FAF7]"
-          >
-            Connexion
-          </button>
-        </header>
+          <div className="flex items-center gap-2 text-sm sm:gap-4">
+            <span className="hidden text-gray-600 sm:inline">
+              Vous avez déjà un compte ?
+            </span>
 
-        <section className="overflow-hidden rounded-3xl border border-[#E3EBE5] bg-white shadow-[0_18px_55px_rgba(20,55,35,0.08)]">
-
-          <div className="border-b border-[#E9EFEA] px-6 py-7 sm:px-10 sm:py-9">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#EAF4ED] px-3 py-1.5 text-xs font-bold text-[#176B48]">
-              <span className="h-2 w-2 rounded-full bg-[#24945D]" />
-              INSCRIPTION PROFESSIONNELLE
-            </div>
-
-            <h1 className="text-3xl font-extrabold tracking-tight text-[#153B2B] sm:text-4xl">
-              Créez votre compte
-            </h1>
-
-            <p className="mt-3 max-w-lg text-sm leading-6 text-[#718078] sm:text-base">
-              Rejoignez LIPA AFRICAN et préparez votre espace professionnel
-              pour présenter votre activité et recevoir vos paiements.
-            </p>
+            <button
+              type="button"
+              onClick={onGoToLogin}
+              className="rounded-md border border-[#0A3B2C] px-4 py-2 font-bold text-[#0A3B2C] transition hover:bg-[#0A3B2C] hover:text-white"
+            >
+              Connexion
+            </button>
           </div>
+        </div>
+      </header>
 
-          <div className="px-6 py-7 sm:px-10 sm:py-9">
-            <form onSubmit={handleSubmit} noValidate className="space-y-6">
+      {/* Contenu principal */}
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+        <div className="mb-7 text-center">
+          <p className="mb-3 text-xs font-bold uppercase tracking-[2px] text-[#0A7650]">
+            INSCRIPTION PROFESSIONNELLE
+          </p>
 
-              <div>
-                <h2 className="text-base font-bold text-[#153B2B]">
-                  Informations personnelles
-                </h2>
-                <p className="mt-1 text-sm text-[#829087]">
-                  Renseignez vos informations exactes.
-                </p>
+          <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
+            Créez votre compte
+          </h1>
+
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-gray-600 sm:text-base">
+            Rejoignez LIPA AFRICAN et préparez votre espace professionnel
+            pour présenter votre activité et recevoir vos paiements.
+          </p>
+        </div>
+
+        {/* Formulaire */}
+        <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+          <div className="h-1.5 bg-[#0A3B2C]" />
+
+          <form
+            onSubmit={handleSubmit}
+            noValidate
+            className="p-5 sm:p-9"
+          >
+            {/* Informations personnelles */}
+            <section className="mb-9">
+              <div className={sectionTitle}>
+                <span className={numberStyle}>1</span>
+
+                <div>
+                  <h2 className="text-base font-bold text-gray-900">
+                    Informations personnelles
+                  </h2>
+                  <p className="mt-1 text-xs text-gray-500">
+                    Renseignez vos informations exactes.
+                  </p>
+                </div>
               </div>
 
-              <Field
-                label="Nom et prénoms"
-                htmlFor="fullName"
-                error={errors.fullName}
-              >
-                <input
-                  id="fullName"
-                  type="text"
-                  autoComplete="name"
-                  placeholder="Ex : Jean Muyumba"
-                  value={form.fullName}
-                  onChange={(e) => update('fullName')(e.target.value)}
-                  aria-invalid={Boolean(errors.fullName)}
-                  aria-describedby={describedBy(
-                    'fullName',
-                    Boolean(errors.fullName)
-                  )}
-                  className={fieldClass(Boolean(errors.fullName))}
-                />
-              </Field>
+              <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+                <Field
+                  label="Nom et prénoms"
+                  htmlFor="fullName"
+                  error={errors.fullName}
+                >
+                  <input
+                    id="fullName"
+                    type="text"
+                    autoComplete="name"
+                    placeholder="Ex : Jean Muyumba"
+                    value={form.fullName}
+                    onChange={(e) => update('fullName')(e.target.value)}
+                    aria-invalid={Boolean(errors.fullName)}
+                    aria-describedby={describedBy(
+                      'fullName',
+                      Boolean(errors.fullName)
+                    )}
+                    className={inputClass(Boolean(errors.fullName))}
+                  />
+                </Field>
 
-              <Field
-                label="Nom d’utilisateur professionnel"
-                htmlFor="username"
-                error={errors.username}
-                hint="Ce nom sera affiché sur votre lien de paiement."
-              >
-                <input
-                  id="username"
-                  type="text"
-                  autoComplete="username"
-                  placeholder="Ex : Jean Business"
-                  value={form.username}
-                  onChange={(e) => update('username')(e.target.value)}
-                  aria-invalid={Boolean(errors.username)}
-                  aria-describedby={describedBy(
-                    'username',
-                    Boolean(errors.username),
-                    true
-                  )}
-                  className={fieldClass(Boolean(errors.username))}
-                />
-              </Field>
+                <Field
+                  label="Nom d’utilisateur professionnel"
+                  htmlFor="username"
+                  error={errors.username}
+                  hint="Ce nom sera affiché sur votre lien de paiement."
+                >
+                  <input
+                    id="username"
+                    type="text"
+                    autoComplete="username"
+                    placeholder="Ex : Jean Business"
+                    value={form.username}
+                    onChange={(e) => update('username')(e.target.value)}
+                    aria-invalid={Boolean(errors.username)}
+                    aria-describedby={describedBy(
+                      'username',
+                      Boolean(errors.username)
+                    )}
+                    className={inputClass(Boolean(errors.username))}
+                  />
+                </Field>
 
-              <Field label="Adresse e-mail" htmlFor="email" error={errors.email}>
-                <input
-                  id="email"
-                  type="email"
-                  inputMode="email"
-                  autoComplete="email"
-                  placeholder="exemple@gmail.com"
-                  value={form.email}
-                  onChange={(e) => update('email')(e.target.value)}
-                  aria-invalid={Boolean(errors.email)}
-                  aria-describedby={describedBy(
-                    'email',
-                    Boolean(errors.email)
-                  )}
-                  className={fieldClass(Boolean(errors.email))}
-                />
-              </Field>
+                <div className="sm:col-span-2">
+                  <Field
+                    label="Adresse e-mail"
+                    htmlFor="email"
+                    error={errors.email}
+                  >
+                    <input
+                      id="email"
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      placeholder="exemple@gmail.com"
+                      value={form.email}
+                      onChange={(e) => update('email')(e.target.value)}
+                      aria-invalid={Boolean(errors.email)}
+                      aria-describedby={describedBy(
+                        'email',
+                        Boolean(errors.email)
+                      )}
+                      className={inputClass(Boolean(errors.email))}
+                    />
+                  </Field>
+                </div>
 
-              <div className="grid gap-5 sm:grid-cols-2">
                 <Field
                   label="Date de naissance"
                   htmlFor="birthDate"
@@ -370,11 +392,15 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
                       'birthDate',
                       Boolean(errors.birthDate)
                     )}
-                    className={fieldClass(Boolean(errors.birthDate))}
+                    className={inputClass(Boolean(errors.birthDate))}
                   />
                 </Field>
 
-                <Field label="Genre" htmlFor="gender" error={errors.gender}>
+                <Field
+                  label="Genre"
+                  htmlFor="gender"
+                  error={errors.gender}
+                >
                   <select
                     id="gender"
                     value={form.gender}
@@ -386,7 +412,7 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
                       'gender',
                       Boolean(errors.gender)
                     )}
-                    className={fieldClass(Boolean(errors.gender))}
+                    className={inputClass(Boolean(errors.gender))}
                   >
                     <option value="">Sélectionner</option>
                     <option value="homme">Homme</option>
@@ -395,152 +421,182 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
                   </select>
                 </Field>
               </div>
+            </section>
 
-              <div className="my-2 border-t border-[#E9EFEA]" />
+            {/* Coordonnées */}
+            <section className="mb-9">
+              <div className={sectionTitle}>
+                <span className={numberStyle}>2</span>
 
-              <div>
-                <h2 className="text-base font-bold text-[#153B2B]">
-                  Coordonnées
-                </h2>
-                <p className="mt-1 text-sm text-[#829087]">
-                  Indiquez votre pays et votre numéro de téléphone.
-                </p>
-              </div>
-
-              <Field
-                label="Pays de résidence"
-                htmlFor="countryCode"
-                error={errors.countryCode}
-              >
-                <select
-                  id="countryCode"
-                  autoComplete="country"
-                  value={form.countryCode}
-                  onChange={(e) => update('countryCode')(e.target.value)}
-                  aria-invalid={Boolean(errors.countryCode)}
-                  aria-describedby={describedBy(
-                    'countryCode',
-                    Boolean(errors.countryCode)
-                  )}
-                  className={fieldClass(Boolean(errors.countryCode))}
-                >
-                  {COUNTRIES.map((item) => (
-                    <option key={item.code} value={item.code}>
-                      {item.flag} {item.name} ({item.dial})
-                    </option>
-                  ))}
-                </select>
-              </Field>
-
-              <Field
-                label="Numéro de téléphone"
-                htmlFor="phone"
-                error={errors.phone}
-              >
-                <div className="flex gap-2">
-                  <span className="flex min-w-[105px] items-center justify-center rounded-xl border border-[#DCE5DE] bg-[#F3F7F4] px-3 text-sm font-bold text-[#153B2B]">
-                    {country?.flag} {country?.dial}
-                  </span>
-
-                  <input
-                    id="phone"
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="tel-national"
-                    placeholder="Votre numéro"
-                    value={form.phone}
-                    onChange={(e) => update('phone')(e.target.value)}
-                    aria-invalid={Boolean(errors.phone)}
-                    aria-describedby={describedBy(
-                      'phone',
-                      Boolean(errors.phone)
-                    )}
-                    className={fieldClass(Boolean(errors.phone))}
-                  />
+                <div>
+                  <h2 className="text-base font-bold text-gray-900">
+                    Coordonnées
+                  </h2>
+                  <p className="mt-1 text-xs text-gray-500">
+                    Indiquez votre pays et votre numéro de téléphone.
+                  </p>
                 </div>
-              </Field>
-
-              <div className="my-2 border-t border-[#E9EFEA]" />
-
-              <div>
-                <h2 className="text-base font-bold text-[#153B2B]">
-                  Sécurité du compte
-                </h2>
-                <p className="mt-1 text-sm text-[#829087]">
-                  Choisissez un mot de passe personnel et sécurisé.
-                </p>
               </div>
 
-              <Field
-                label="Mot de passe"
-                htmlFor="password"
-                error={errors.password}
-              >
-                <div className="relative">
+              <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                  <Field
+                    label="Pays de résidence"
+                    htmlFor="countryCode"
+                    error={errors.countryCode}
+                  >
+                    <select
+                      id="countryCode"
+                      autoComplete="country"
+                      value={form.countryCode}
+                      onChange={(e) =>
+                        update('countryCode')(e.target.value)
+                      }
+                      aria-invalid={Boolean(errors.countryCode)}
+                      aria-describedby={describedBy(
+                        'countryCode',
+                        Boolean(errors.countryCode)
+                      )}
+                      className={inputClass(Boolean(errors.countryCode))}
+                    >
+                      {COUNTRIES.map((item) => (
+                        <option key={item.code} value={item.code}>
+                          {item.flag} {item.name} ({item.dial})
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <Field
+                    label="Numéro de téléphone"
+                    htmlFor="phone"
+                    error={errors.phone}
+                  >
+                    <div className="flex gap-2">
+                      <span className="flex min-w-[110px] items-center justify-center rounded-md border border-gray-300 bg-gray-50 px-3 text-sm font-semibold text-gray-700">
+                        {country?.flag} {country?.dial}
+                      </span>
+
+                      <input
+                        id="phone"
+                        type="tel"
+                        inputMode="tel"
+                        autoComplete="tel-national"
+                        placeholder="Votre numéro"
+                        value={form.phone}
+                        onChange={(e) => update('phone')(e.target.value)}
+                        aria-invalid={Boolean(errors.phone)}
+                        aria-describedby={describedBy(
+                          'phone',
+                          Boolean(errors.phone)
+                        )}
+                        className={inputClass(Boolean(errors.phone))}
+                      />
+                    </div>
+                  </Field>
+                </div>
+              </div>
+            </section>
+
+            {/* Sécurité */}
+            <section className="mb-8">
+              <div className={sectionTitle}>
+                <span className={numberStyle}>3</span>
+
+                <div>
+                  <h2 className="text-base font-bold text-gray-900">
+                    Sécurité du compte
+                  </h2>
+                  <p className="mt-1 text-xs text-gray-500">
+                    Choisissez un mot de passe personnel et sécurisé.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+                <Field
+                  label="Mot de passe"
+                  htmlFor="password"
+                  error={errors.password}
+                >
+                  <div className="relative">
+                    <input
+                      id="password"
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      placeholder="8 caractères minimum"
+                      value={form.password}
+                      onChange={(e) => update('password')(e.target.value)}
+                      aria-invalid={Boolean(errors.password)}
+                      aria-describedby={describedBy(
+                        'password',
+                        Boolean(errors.password)
+                      )}
+                      className={`${inputClass(
+                        Boolean(errors.password)
+                      )} pr-24`}
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setShowPassword((visible) => !visible)
+                      }
+                      className="absolute inset-y-0 right-2 my-auto h-9 rounded px-3 text-xs font-semibold text-[#0A3B2C] hover:bg-gray-100"
+                    >
+                      {showPassword ? 'Masquer' : 'Afficher'}
+                    </button>
+                  </div>
+                </Field>
+
+                <Field
+                  label="Confirmer le mot de passe"
+                  htmlFor="confirmPassword"
+                  error={errors.confirmPassword}
+                >
                   <input
-                    id="password"
+                    id="confirmPassword"
                     type={showPassword ? 'text' : 'password'}
                     autoComplete="new-password"
-                    placeholder="8 caractères minimum"
-                    value={form.password}
-                    onChange={(e) => update('password')(e.target.value)}
-                    aria-invalid={Boolean(errors.password)}
+                    placeholder="Confirmez votre mot de passe"
+                    value={form.confirmPassword}
+                    onChange={(e) =>
+                      update('confirmPassword')(e.target.value)
+                    }
+                    aria-invalid={Boolean(errors.confirmPassword)}
                     aria-describedby={describedBy(
-                      'password',
-                      Boolean(errors.password)
+                      'confirmPassword',
+                      Boolean(errors.confirmPassword)
                     )}
-                    className={`${fieldClass(Boolean(errors.password))} !pr-24`}
+                    className={inputClass(
+                      Boolean(errors.confirmPassword)
+                    )}
                   />
+                </Field>
+              </div>
+            </section>
 
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((visible) => !visible)}
-                    className="absolute inset-y-0 right-3 my-auto h-9 rounded-lg px-3 text-xs font-bold text-[#176B48] hover:bg-[#EAF4ED]"
-                  >
-                    {showPassword ? 'Masquer' : 'Afficher'}
-                  </button>
-                </div>
-              </Field>
-
-              <Field
-                label="Confirmer le mot de passe"
-                htmlFor="confirmPassword"
-                error={errors.confirmPassword}
+            {/* Erreur générale */}
+            {errors.form && (
+              <p
+                role="alert"
+                className="mb-5 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
               >
-                <input
-                  id="confirmPassword"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="new-password"
-                  placeholder="Confirmez votre mot de passe"
-                  value={form.confirmPassword}
-                  onChange={(e) =>
-                    update('confirmPassword')(e.target.value)
-                  }
-                  aria-invalid={Boolean(errors.confirmPassword)}
-                  aria-describedby={describedBy(
-                    'confirmPassword',
-                    Boolean(errors.confirmPassword)
-                  )}
-                  className={fieldClass(Boolean(errors.confirmPassword))}
-                />
-              </Field>
+                {errors.form}
+              </p>
+            )}
 
-              {errors.form && (
-                <p
-                  role="alert"
-                  className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium leading-6 text-red-700"
-                >
-                  {errors.form}
-                </p>
-              )}
-
-              <div className="rounded-xl bg-[#F3F7F4] p-4 text-xs leading-6 text-[#66756B]">
+            {/* Conditions */}
+            <div className="mb-6 border-t border-gray-200 pt-5">
+              <p className="text-center text-xs leading-6 text-gray-500">
                 En créant votre compte, vous acceptez nos{' '}
                 <a
                   href="/conditions"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-bold text-[#176B48] underline"
+                  className="font-semibold text-[#0A7650] underline"
                 >
                   Conditions d’utilisation
                 </a>{' '}
@@ -549,37 +605,39 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
                   href="/confidentialite"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-bold text-[#176B48] underline"
+                  className="font-semibold text-[#0A7650] underline"
                 >
                   Politique de confidentialité
-                </a>.
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full rounded-xl bg-[#ECAF35] px-6 py-4 text-base font-extrabold text-[#173B2B] shadow-[0_5px_14px_rgba(236,175,53,0.20)] transition hover:bg-[#DFA027] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#ECAF35]/30 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {loading ? 'Création de votre compte…' : 'Créer mon compte'}
-              </button>
-
-              <p className="text-center text-sm text-[#718078]">
-                Vous avez déjà un compte ?{' '}
-                <button
-                  type="button"
-                  onClick={onGoToLogin}
-                  className="font-bold text-[#176B48] underline underline-offset-4"
-                >
-                  Se connecter
-                </button>
+                </a>
+                .
               </p>
-            </form>
-          </div>
-        </section>
+            </div>
 
-        <footer className="py-6 text-center text-xs text-[#829087]">
+            {/* Bouton principal */}
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-md bg-[#F5B21B] px-6 py-4 text-base font-bold text-[#202020] shadow-sm transition hover:bg-[#E5A20D] focus:outline-none focus:ring-4 focus:ring-[#F5B21B]/30 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {loading ? 'Création de votre compte…' : 'Créer mon compte'}
+            </button>
+
+            <p className="mt-5 text-center text-sm text-gray-600">
+              Vous avez déjà un compte ?{' '}
+              <button
+                type="button"
+                onClick={onGoToLogin}
+                className="font-bold text-[#0A7650] hover:underline"
+              >
+                Connectez-vous
+              </button>
+            </p>
+          </form>
+        </div>
+
+        <p className="mt-6 text-center text-xs text-gray-400">
           © {new Date().getFullYear()} LIPA AFRICAN. Tous droits réservés.
-        </footer>
+        </p>
       </div>
     </main>
   );
