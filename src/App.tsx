@@ -1,7 +1,10 @@
+
 import { Component, useEffect, useState, type ReactNode } from 'react';
 import { BrowserRouter, useLocation, useNavigate } from 'react-router-dom';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './lib/supabase';
+
+import HomePage from './pages/HomePage';
 import SignupPage from './pages/SignupPage';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
@@ -11,7 +14,10 @@ import SettingsPage from './pages/SettingsPage';
 import SupportPage from './pages/SupportPage';
 import LegalPage from './pages/LegalPage';
 
-class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+class ErrorBoundary extends Component<
+  { children: ReactNode },
+  { error: Error | null }
+> {
   state = { error: null as Error | null };
 
   static getDerivedStateFromError(error: Error) {
@@ -23,13 +29,16 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
       return (
         <main style={{ padding: 24, fontFamily: 'sans-serif' }}>
           <h1>Erreur d&apos;affichage</h1>
-          <pre style={{ whiteSpace: 'pre-wrap' }}>{String(this.state.error.message)}</pre>
+          <pre style={{ whiteSpace: 'pre-wrap' }}>
+            {String(this.state.error.message)}
+          </pre>
           <pre style={{ whiteSpace: 'pre-wrap', fontSize: 12 }}>
             {String(this.state.error.stack || '').slice(0, 800)}
           </pre>
         </main>
       );
     }
+
     return this.props.children;
   }
 }
@@ -37,12 +46,14 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
 function AppRoutes() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+
   const currentPath = pathname.replace(/\/+$/, '') || '/';
-  // Page secrète du patron : /admin (le contrôle d'accès réel est dans Supabase).
+
   const isAdminRoute = currentPath === '/admin';
   const publicMatch = currentPath.match(/^\/p\/([^/]+)$/);
   const isSettingsRoute = currentPath === '/parametres';
   const isSupportRoute = currentPath === '/support';
+
   const legalKind =
     currentPath === '/conditions'
       ? 'conditions'
@@ -54,8 +65,13 @@ function AppRoutes() {
 
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
-  const [view, setView] = useState<'signup' | 'login'>(
-    isAdminRoute || publicMatch || isSupportRoute || isSettingsRoute ? 'login' : 'signup',
+
+  const [view, setView] = useState<'home' | 'signup' | 'login'>(
+    currentPath === '/inscription'
+      ? 'signup'
+      : currentPath === '/connexion'
+        ? 'login'
+        : 'home',
   );
 
   useEffect(() => {
@@ -64,14 +80,16 @@ function AppRoutes() {
       setReady(true);
     });
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => {
-      setSession(next);
-    });
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      (_event, next) => {
+        setSession(next);
+      },
+    );
 
     return () => listener.subscription.unsubscribe();
   }, []);
 
-  // Pages légales : accessibles à tout le monde, sans connexion.
+  // Pages légales accessibles sans connexion.
   if (legalKind) {
     return (
       <ErrorBoundary>
@@ -83,18 +101,23 @@ function AppRoutes() {
   if (!ready) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#0A3B2C] text-xl font-black tracking-wide text-[#F5B21B]">
-        LIPA
+        LIPA AFRICAN
       </main>
     );
   }
 
+  // Page publique de paiement des artistes.
   if (publicMatch) {
     return (
       <ErrorBoundary>
-        <PublicPaymentPage slug={decodeURIComponent(publicMatch[1])} />
+        <PublicPaymentPage
+          slug={decodeURIComponent(publicMatch[1])}
+        />
       </ErrorBoundary>
     );
   }
+
+  // Support.
   if (isSupportRoute) {
     return (
       <ErrorBoundary>
@@ -111,6 +134,8 @@ function AppRoutes() {
       </ErrorBoundary>
     );
   }
+
+  // Administration.
   if (session && isAdminRoute) {
     return (
       <ErrorBoundary>
@@ -118,6 +143,8 @@ function AppRoutes() {
       </ErrorBoundary>
     );
   }
+
+  // Paramètres.
   if (session && isSettingsRoute) {
     return (
       <ErrorBoundary>
@@ -125,6 +152,8 @@ function AppRoutes() {
       </ErrorBoundary>
     );
   }
+
+  // Un utilisateur connecté arrive sur son tableau de bord.
   if (session) {
     return (
       <ErrorBoundary>
@@ -133,10 +162,32 @@ function AppRoutes() {
     );
   }
 
-  return view === 'signup' ? (
-    <SignupPage onGoToLogin={() => setView('login')} />
-  ) : (
-    <LoginPage onGoToSignup={() => setView('signup')} />
+  // Nouvelle page publicitaire.
+  if (view === 'home') {
+    return (
+      <ErrorBoundary>
+        <HomePage
+          onCreateAccount={() => setView('signup')}
+          onLogin={() => setView('login')}
+        />
+      </ErrorBoundary>
+    );
+  }
+
+  // Inscription existante.
+  if (view === 'signup') {
+    return (
+      <ErrorBoundary>
+        <SignupPage onGoToLogin={() => setView('login')} />
+      </ErrorBoundary>
+    );
+  }
+
+  // Connexion existante.
+  return (
+    <ErrorBoundary>
+      <LoginPage onGoToSignup={() => setView('signup')} />
+    </ErrorBoundary>
   );
 }
 
@@ -154,7 +205,9 @@ function SettingsRoute({ userId }: { userId: string }) {
   useEffect(() => {
     void supabase
       .from('profiles')
-      .select('id,full_name,username,email,slug,country_code,phone,avatar_url,link_views,link_clicks,bio')
+      .select(
+        'id,full_name,username,email,slug,country_code,phone,avatar_url,link_views,link_clicks,bio',
+      )
       .eq('id', userId)
       .maybeSingle()
       .then(({ data }) => setProfile(data));
@@ -166,7 +219,11 @@ function SettingsRoute({ userId }: { userId: string }) {
   };
 
   if (!profile) {
-    return <main className="grid min-h-screen place-items-center">Chargement des paramètres…</main>;
+    return (
+      <main className="grid min-h-screen place-items-center">
+        Chargement des paramètres…
+      </main>
+    );
   }
 
   return (
