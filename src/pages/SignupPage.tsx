@@ -37,7 +37,7 @@ const INITIAL: FormState = {
 };
 
 function ageFrom(dateStr: string): number {
-  const birth = new Date(dateStr);
+  const birth = new Date(`${dateStr}T00:00:00`);
   const now = new Date();
 
   let age = now.getFullYear() - birth.getFullYear();
@@ -57,11 +57,11 @@ function validate(form: FormState): Errors {
   const errors: Errors = {};
 
   if (form.fullName.trim().split(/\s+/).filter(Boolean).length < 2) {
-    errors.fullName = 'Écris ton nom et tes prénoms (ex : Emmerys Jean).';
+    errors.fullName = 'Écris ton nom et tes prénoms.';
   }
 
   if (form.username.trim().length < 3) {
-    errors.username = 'Le username doit avoir au moins 3 caractères.';
+    errors.username = 'Le nom d’utilisateur doit avoir au moins 3 caractères.';
   }
 
   if (!EMAIL_RE.test(form.email.trim())) {
@@ -76,8 +76,7 @@ function validate(form: FormState): Errors {
     if (Number.isNaN(age) || age < 0 || age > 120) {
       errors.birthDate = 'Cette date de naissance n’est pas valide.';
     } else if (age < MIN_AGE) {
-      errors.birthDate =
-        'Tu dois avoir au moins ' + MIN_AGE + ' ans pour créer un compte.';
+      errors.birthDate = `Tu dois avoir au moins ${MIN_AGE} ans pour créer un compte.`;
     }
   }
 
@@ -101,7 +100,7 @@ function validate(form: FormState): Errors {
     !/\d/.test(form.password)
   ) {
     errors.password =
-      'Au moins 8 caractères, avec des lettres et des chiffres.';
+      'Le mot de passe doit contenir au moins 8 caractères, des lettres et des chiffres.';
   }
 
   if (form.confirmPassword !== form.password) {
@@ -139,7 +138,11 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
     id: string,
     hasError: boolean,
     hasHint = false
-  ) => (hasError ? `${id}-error` : hasHint ? `${id}-hint` : undefined);
+  ) => {
+    if (hasError) return `${id}-error`;
+    if (hasHint) return `${id}-hint`;
+    return undefined;
+  };
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -159,8 +162,9 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
 
     try {
       const dial = country?.dial ?? '';
-      const phone =
-        `${dial}${form.phone.replace(/\D/g, '').replace(/^0+/, '')}`;
+      const phone = `${dial}${form.phone
+        .replace(/\D/g, '')
+        .replace(/^0+/, '')}`;
 
       const { data, error } = await supabase.auth.signUp({
         email: form.email.trim().toLowerCase(),
@@ -185,8 +189,7 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
           message.includes('registered')
         ) {
           setErrors({
-            email:
-              'Cet e-mail a déjà un compte. Clique sur « Mon compte » pour te connecter.',
+            email: 'Cet e-mail possède déjà un compte. Connecte-toi.',
           });
         } else if (error.status === 429) {
           setErrors({
@@ -194,8 +197,7 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
           });
         } else {
           setErrors({
-            form:
-              'Ton compte n’a pas pu être créé. Vérifie ta connexion et réessaie.',
+            form: 'Ton compte n’a pas pu être créé. Vérifie ta connexion et réessaie.',
           });
         }
 
@@ -204,23 +206,20 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
 
       if (!data.session) {
         setErrors({
-          form:
-            'Compte créé, mais Supabase demande encore de confirmer l’e-mail. Vérifie le réglage Confirm email dans Supabase.',
+          form: 'Compte créé. Une confirmation par e-mail est nécessaire avant de continuer. Vérifie ta boîte de réception.',
         });
-
         return;
       }
 
-      const { error: mailError } =
-        await supabase.functions.invoke('send-welcome-email');
+      const { error: mailError } = await supabase.functions.invoke(
+        'send-welcome-email'
+      );
 
       if (mailError) {
         console.error('E-mail de bienvenue non envoyé :', mailError);
       }
-
     } catch (unexpected) {
       console.error(unexpected);
-
       setErrors({
         form: 'Une erreur est survenue. Réessaie dans un instant.',
       });
@@ -229,80 +228,113 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
     }
   }
 
+  const fieldClass = (hasError: boolean) =>
+    `${inputClass(hasError)} !min-h-[48px] !rounded-xl !border-[#DCE5DE] !bg-[#FAFCFA] !px-4 !text-[15px] focus:!border-[#176B48] focus:!ring-2 focus:!ring-[#176B48]/10`;
+
   return (
-    <main
-      className="min-h-screen bg-[#0A3B2C] px-4 py-8 sm:py-12"
-      style={{
-        backgroundImage:
-          'repeating-linear-gradient(135deg, rgba(245,178,27,0.07) 0 14px, transparent 14px 28px)',
-      }}
-    >
-      <div className="mx-auto w-full max-w-xl">
-        <p className="mb-5 text-center text-3xl font-black tracking-wide text-[#F5B21B]">
-          LIPA
-        </p>
+    <main className="min-h-screen bg-[#F3F7F4] px-4 py-7 sm:px-6 sm:py-10">
+      <div className="mx-auto w-full max-w-2xl">
 
-        <div className="overflow-hidden rounded-2xl bg-[#F4F8F5] shadow-2xl">
-          <div className="h-2 bg-[repeating-linear-gradient(90deg,#F5B21B_0_24px,#0A3B2C_24px_48px,#C0392B_48px_72px,#0A3B2C_72px_96px)]" />
-
-          <div className="px-5 pb-8 pt-7 sm:px-9">
-            <h1 className="text-3xl font-extrabold leading-tight text-[#0A3B2C] sm:text-4xl">
-              Bienvenue sur mon compte
-            </h1>
-
-            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-              <p className="text-base text-[#10261E]/80">
-                Tu as déjà un compte ? C’est ici
-              </p>
-
-              <button
-                type="button"
-                onClick={onGoToLogin}
-                className="rounded-lg border-2 border-[#0A3B2C] px-4 py-1.5 text-sm font-bold text-[#0A3B2C] transition-colors hover:bg-[#0A3B2C] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B21B]"
-              >
-                Mon compte
-              </button>
+        <header className="mb-7 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0B3D2E] text-xl font-black text-[#F4B942] shadow-sm">
+              L
             </div>
 
-            <h2 className="mt-8 rounded-xl bg-[#0A3B2C] px-5 py-4 text-center text-2xl font-extrabold text-[#F5B21B] sm:text-3xl">
-              Créer ton compte LIPA
-            </h2>
+            <div>
+              <p className="text-xl font-black tracking-[0.12em] text-[#0B3D2E]">
+                LIPA AFRICAN
+              </p>
+              <p className="text-xs font-medium text-[#718078]">
+                La plateforme de paiement des créateurs
+              </p>
+            </div>
+          </div>
 
-            <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
-              <Field label="Nom et prénoms" htmlFor="fullName" error={errors.fullName}>
+          <button
+            type="button"
+            onClick={onGoToLogin}
+            className="rounded-xl border border-[#D7E2DA] bg-white px-4 py-2.5 text-sm font-bold text-[#0B3D2E] transition hover:border-[#0B3D2E] hover:bg-[#F7FAF7]"
+          >
+            Connexion
+          </button>
+        </header>
+
+        <section className="overflow-hidden rounded-3xl border border-[#E3EBE5] bg-white shadow-[0_18px_55px_rgba(20,55,35,0.08)]">
+
+          <div className="border-b border-[#E9EFEA] px-6 py-7 sm:px-10 sm:py-9">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#EAF4ED] px-3 py-1.5 text-xs font-bold text-[#176B48]">
+              <span className="h-2 w-2 rounded-full bg-[#24945D]" />
+              INSCRIPTION PROFESSIONNELLE
+            </div>
+
+            <h1 className="text-3xl font-extrabold tracking-tight text-[#153B2B] sm:text-4xl">
+              Créez votre compte
+            </h1>
+
+            <p className="mt-3 max-w-lg text-sm leading-6 text-[#718078] sm:text-base">
+              Rejoignez LIPA AFRICAN et préparez votre espace professionnel
+              pour présenter votre activité et recevoir vos paiements.
+            </p>
+          </div>
+
+          <div className="px-6 py-7 sm:px-10 sm:py-9">
+            <form onSubmit={handleSubmit} noValidate className="space-y-6">
+
+              <div>
+                <h2 className="text-base font-bold text-[#153B2B]">
+                  Informations personnelles
+                </h2>
+                <p className="mt-1 text-sm text-[#829087]">
+                  Renseignez vos informations exactes.
+                </p>
+              </div>
+
+              <Field
+                label="Nom et prénoms"
+                htmlFor="fullName"
+                error={errors.fullName}
+              >
                 <input
                   id="fullName"
                   type="text"
                   autoComplete="name"
-                  placeholder="Ex : Emmerys Jean"
+                  placeholder="Ex : Jean Muyumba"
                   value={form.fullName}
                   onChange={(e) => update('fullName')(e.target.value)}
                   aria-invalid={Boolean(errors.fullName)}
-                  aria-describedby={describedBy('fullName', Boolean(errors.fullName))}
-                  className={inputClass(Boolean(errors.fullName))}
+                  aria-describedby={describedBy(
+                    'fullName',
+                    Boolean(errors.fullName)
+                  )}
+                  className={fieldClass(Boolean(errors.fullName))}
                 />
               </Field>
 
               <Field
-                label="Username complet"
+                label="Nom d’utilisateur professionnel"
                 htmlFor="username"
                 error={errors.username}
-                hint="C’est le nom affiché sur ton lien de paiement."
+                hint="Ce nom sera affiché sur votre lien de paiement."
               >
                 <input
                   id="username"
                   type="text"
                   autoComplete="username"
-                  placeholder="Ex : Emmerys Business"
+                  placeholder="Ex : Jean Business"
                   value={form.username}
                   onChange={(e) => update('username')(e.target.value)}
                   aria-invalid={Boolean(errors.username)}
-                  aria-describedby={describedBy('username', Boolean(errors.username), true)}
-                  className={inputClass(Boolean(errors.username))}
+                  aria-describedby={describedBy(
+                    'username',
+                    Boolean(errors.username),
+                    true
+                  )}
+                  className={fieldClass(Boolean(errors.username))}
                 />
               </Field>
 
-              <Field label="E-mail" htmlFor="email" error={errors.email}>
+              <Field label="Adresse e-mail" htmlFor="email" error={errors.email}>
                 <input
                   id="email"
                   type="email"
@@ -312,13 +344,20 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
                   value={form.email}
                   onChange={(e) => update('email')(e.target.value)}
                   aria-invalid={Boolean(errors.email)}
-                  aria-describedby={describedBy('email', Boolean(errors.email))}
-                  className={inputClass(Boolean(errors.email))}
+                  aria-describedby={describedBy(
+                    'email',
+                    Boolean(errors.email)
+                  )}
+                  className={fieldClass(Boolean(errors.email))}
                 />
               </Field>
 
               <div className="grid gap-5 sm:grid-cols-2">
-                <Field label="Date de naissance" htmlFor="birthDate" error={errors.birthDate}>
+                <Field
+                  label="Date de naissance"
+                  htmlFor="birthDate"
+                  error={errors.birthDate}
+                >
                   <input
                     id="birthDate"
                     type="date"
@@ -327,8 +366,11 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
                     value={form.birthDate}
                     onChange={(e) => update('birthDate')(e.target.value)}
                     aria-invalid={Boolean(errors.birthDate)}
-                    aria-describedby={describedBy('birthDate', Boolean(errors.birthDate))}
-                    className={inputClass(Boolean(errors.birthDate))}
+                    aria-describedby={describedBy(
+                      'birthDate',
+                      Boolean(errors.birthDate)
+                    )}
+                    className={fieldClass(Boolean(errors.birthDate))}
                   />
                 </Field>
 
@@ -336,12 +378,17 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
                   <select
                     id="gender"
                     value={form.gender}
-                    onChange={(e) => update('gender')(e.target.value as Gender)}
+                    onChange={(e) =>
+                      update('gender')(e.target.value as Gender)
+                    }
                     aria-invalid={Boolean(errors.gender)}
-                    aria-describedby={describedBy('gender', Boolean(errors.gender))}
-                    className={inputClass(Boolean(errors.gender))}
+                    aria-describedby={describedBy(
+                      'gender',
+                      Boolean(errors.gender)
+                    )}
+                    className={fieldClass(Boolean(errors.gender))}
                   >
-                    <option value="">Choisir…</option>
+                    <option value="">Sélectionner</option>
                     <option value="homme">Homme</option>
                     <option value="femme">Femme</option>
                     <option value="autre">Autre</option>
@@ -349,15 +396,33 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
                 </Field>
               </div>
 
-              <Field label="Pays" htmlFor="countryCode" error={errors.countryCode}>
+              <div className="my-2 border-t border-[#E9EFEA]" />
+
+              <div>
+                <h2 className="text-base font-bold text-[#153B2B]">
+                  Coordonnées
+                </h2>
+                <p className="mt-1 text-sm text-[#829087]">
+                  Indiquez votre pays et votre numéro de téléphone.
+                </p>
+              </div>
+
+              <Field
+                label="Pays de résidence"
+                htmlFor="countryCode"
+                error={errors.countryCode}
+              >
                 <select
                   id="countryCode"
                   autoComplete="country"
                   value={form.countryCode}
                   onChange={(e) => update('countryCode')(e.target.value)}
                   aria-invalid={Boolean(errors.countryCode)}
-                  aria-describedby={describedBy('countryCode', Boolean(errors.countryCode))}
-                  className={inputClass(Boolean(errors.countryCode))}
+                  aria-describedby={describedBy(
+                    'countryCode',
+                    Boolean(errors.countryCode)
+                  )}
+                  className={fieldClass(Boolean(errors.countryCode))}
                 >
                   {COUNTRIES.map((item) => (
                     <option key={item.code} value={item.code}>
@@ -367,12 +432,13 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
                 </select>
               </Field>
 
-              <Field label="Téléphone" htmlFor="phone" error={errors.phone}>
+              <Field
+                label="Numéro de téléphone"
+                htmlFor="phone"
+                error={errors.phone}
+              >
                 <div className="flex gap-2">
-                  <span
-                    aria-hidden="true"
-                    className="flex min-w-[5.5rem] items-center justify-center rounded-lg border border-[#10261E]/25 bg-[#0A3B2C]/5 px-3 text-base font-bold text-[#0A3B2C]"
-                  >
+                  <span className="flex min-w-[105px] items-center justify-center rounded-xl border border-[#DCE5DE] bg-[#F3F7F4] px-3 text-sm font-bold text-[#153B2B]">
                     {country?.flag} {country?.dial}
                   </span>
 
@@ -381,17 +447,35 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
                     type="tel"
                     inputMode="tel"
                     autoComplete="tel-national"
-                    placeholder="66 77 35 74"
+                    placeholder="Votre numéro"
                     value={form.phone}
                     onChange={(e) => update('phone')(e.target.value)}
                     aria-invalid={Boolean(errors.phone)}
-                    aria-describedby={describedBy('phone', Boolean(errors.phone))}
-                    className={inputClass(Boolean(errors.phone))}
+                    aria-describedby={describedBy(
+                      'phone',
+                      Boolean(errors.phone)
+                    )}
+                    className={fieldClass(Boolean(errors.phone))}
                   />
                 </div>
               </Field>
 
-              <Field label="Mot de passe" htmlFor="password" error={errors.password}>
+              <div className="my-2 border-t border-[#E9EFEA]" />
+
+              <div>
+                <h2 className="text-base font-bold text-[#153B2B]">
+                  Sécurité du compte
+                </h2>
+                <p className="mt-1 text-sm text-[#829087]">
+                  Choisissez un mot de passe personnel et sécurisé.
+                </p>
+              </div>
+
+              <Field
+                label="Mot de passe"
+                htmlFor="password"
+                error={errors.password}
+              >
                 <div className="relative">
                   <input
                     id="password"
@@ -401,14 +485,17 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
                     value={form.password}
                     onChange={(e) => update('password')(e.target.value)}
                     aria-invalid={Boolean(errors.password)}
-                    aria-describedby={describedBy('password', Boolean(errors.password))}
-                    className={`${inputClass(Boolean(errors.password))} pr-24`}
+                    aria-describedby={describedBy(
+                      'password',
+                      Boolean(errors.password)
+                    )}
+                    className={`${fieldClass(Boolean(errors.password))} !pr-24`}
                   />
 
                   <button
                     type="button"
                     onClick={() => setShowPassword((visible) => !visible)}
-                    className="absolute inset-y-0 right-2 my-auto h-9 rounded-md px-3 text-sm font-semibold text-[#0A3B2C] hover:bg-[#0A3B2C]/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B21B]"
+                    className="absolute inset-y-0 right-3 my-auto h-9 rounded-lg px-3 text-xs font-bold text-[#176B48] hover:bg-[#EAF4ED]"
                   >
                     {showPassword ? 'Masquer' : 'Afficher'}
                   </button>
@@ -424,31 +511,36 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
                   id="confirmPassword"
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="new-password"
-                  placeholder="Écris-le encore une fois"
+                  placeholder="Confirmez votre mot de passe"
                   value={form.confirmPassword}
-                  onChange={(e) => update('confirmPassword')(e.target.value)}
+                  onChange={(e) =>
+                    update('confirmPassword')(e.target.value)
+                  }
                   aria-invalid={Boolean(errors.confirmPassword)}
-                  aria-describedby={describedBy('confirmPassword', Boolean(errors.confirmPassword))}
-                  className={inputClass(Boolean(errors.confirmPassword))}
+                  aria-describedby={describedBy(
+                    'confirmPassword',
+                    Boolean(errors.confirmPassword)
+                  )}
+                  className={fieldClass(Boolean(errors.confirmPassword))}
                 />
               </Field>
 
               {errors.form && (
                 <p
                   role="alert"
-                  className="rounded-lg border border-[#B3261E]/40 bg-[#B3261E]/10 px-4 py-3 text-sm font-medium text-[#B3261E]"
+                  className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium leading-6 text-red-700"
                 >
                   {errors.form}
                 </p>
               )}
 
-              <p className="text-center text-xs leading-relaxed text-[#10261E]/70">
-                En continuant, tu acceptes nos{' '}
+              <div className="rounded-xl bg-[#F3F7F4] p-4 text-xs leading-6 text-[#66756B]">
+                En créant votre compte, vous acceptez nos{' '}
                 <a
                   href="/conditions"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-semibold text-[#0A3B2C] underline"
+                  className="font-bold text-[#176B48] underline"
                 >
                   Conditions d’utilisation
                 </a>{' '}
@@ -457,23 +549,37 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
                   href="/confidentialite"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-semibold text-[#0A3B2C] underline"
+                  className="font-bold text-[#176B48] underline"
                 >
                   Politique de confidentialité
-                </a>
-                .
-              </p>
+                </a>.
+              </div>
 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-xl bg-[#F5B21B] px-6 py-4 text-lg font-extrabold text-[#10261E] shadow-md transition-colors hover:bg-[#E5A20D] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#0A3B2C]/40 disabled:cursor-not-allowed disabled:opacity-60"
+                className="w-full rounded-xl bg-[#ECAF35] px-6 py-4 text-base font-extrabold text-[#173B2B] shadow-[0_5px_14px_rgba(236,175,53,0.20)] transition hover:bg-[#DFA027] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#ECAF35]/30 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {loading ? 'Création de ton compte…' : 'Continuer'}
+                {loading ? 'Création de votre compte…' : 'Créer mon compte'}
               </button>
+
+              <p className="text-center text-sm text-[#718078]">
+                Vous avez déjà un compte ?{' '}
+                <button
+                  type="button"
+                  onClick={onGoToLogin}
+                  className="font-bold text-[#176B48] underline underline-offset-4"
+                >
+                  Se connecter
+                </button>
+              </p>
             </form>
           </div>
-        </div>
+        </section>
+
+        <footer className="py-6 text-center text-xs text-[#829087]">
+          © {new Date().getFullYear()} LIPA AFRICAN. Tous droits réservés.
+        </footer>
       </div>
     </main>
   );
