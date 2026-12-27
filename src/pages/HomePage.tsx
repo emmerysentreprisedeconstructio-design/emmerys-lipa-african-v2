@@ -1,5 +1,4 @@
-
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 
 interface HomePageProps {
@@ -7,83 +6,100 @@ interface HomePageProps {
   onLogin: () => void;
 }
 
+const SITE_URL = 'https://emmerys-lipa-african-v2.vercel.app';
+
 const languages = [
   { code: 'fr', name: 'Français' },
   { code: 'en', name: 'English' },
   { code: 'rn', name: 'Ikirundi' },
   { code: 'sw', name: 'Kiswahili' },
-  { code: 'rw', name: 'Ikinyarwanda' },
-  { code: 'ln', name: 'Lingála' },
+  { code: 'rw', name: 'Kinyarwanda' },
+  { code: 'ln', name: 'Lingala' },
   { code: 'ar', name: 'العربية' },
   { code: 'es', name: 'Español' },
   { code: 'pt', name: 'Português' },
   { code: 'de', name: 'Deutsch' },
   { code: 'it', name: 'Italiano' },
-  { code: 'zh-CN', name: '中文' },
-  { code: 'ja', name: '日本語' },
-  { code: 'hi', name: 'हिन्दी' },
-  { code: 'tr', name: 'Türkçe' },
   { code: 'nl', name: 'Nederlands' },
   { code: 'ru', name: 'Русский' },
+  { code: 'zh-CN', name: '中文' },
+  { code: 'ja', name: '日本語' },
   { code: 'ko', name: '한국어' },
-  { code: 'id', name: 'Bahasa Indonesia' },
+  { code: 'hi', name: 'हिन्दी' },
+  { code: 'ur', name: 'اردو' },
+  { code: 'tr', name: 'Türkçe' },
   { code: 'pl', name: 'Polski' },
   { code: 'sv', name: 'Svenska' },
+  { code: 'no', name: 'Norsk' },
+  { code: 'da', name: 'Dansk' },
+  { code: 'fi', name: 'Suomi' },
   { code: 'el', name: 'Ελληνικά' },
   { code: 'he', name: 'עברית' },
   { code: 'th', name: 'ไทย' },
   { code: 'vi', name: 'Tiếng Việt' },
-  { code: 'uk', name: 'Українська' },
+  { code: 'id', name: 'Bahasa Indonesia' },
+  { code: 'ms', name: 'Bahasa Melayu' },
+  { code: 'bn', name: 'বাংলা' },
+  { code: 'ta', name: 'தமிழ்' },
   { code: 'fa', name: 'فارسی' },
-  { code: 'am', name: 'አማርኛ' },
+  { code: 'uk', name: 'Українська' },
+  { code: 'ro', name: 'Română' },
+  { code: 'hu', name: 'Magyar' },
+  { code: 'cs', name: 'Čeština' },
+  { code: 'sr', name: 'Српски' },
   { code: 'ha', name: 'Hausa' },
   { code: 'yo', name: 'Yorùbá' },
-  { code: 'zu', name: 'isiZulu' },
-  { code: 'af', name: 'Afrikaans' },
-  { code: 'so', name: 'Soomaali' },
-  { code: 'mg', name: 'Malagasy' },
-  { code: 'sn', name: 'ChiShona' },
-  { code: 'ny', name: 'Chichewa' },
-  { code: 'km', name: 'ខ្មែរ' },
-  { code: 'ne', name: 'नेपाली' },
-  { code: 'bn', name: 'বাংলা' },
-  { code: 'ur', name: 'اردو' }
 ];
-
-const SITE_URL = 'https://emmerys-lipa-african-v2.vercel.app';
 
 export default function HomePage({
   onCreateAccount,
   onLogin,
 }: HomePageProps) {
-  const [selectedLanguage, setSelectedLanguage] = useState('fr');
   const qrCanvasRef = useRef<HTMLCanvasElement>(null);
+  const [selectedLanguage, setSelectedLanguage] = useState('fr');
 
-  const changeLanguage = (language: string) => {
-    setSelectedLanguage(language);
+  useEffect(() => {
+    const canvas = qrCanvasRef.current;
 
-    const googleTranslate = document.querySelector(
-      '.goog-te-combo'
-    ) as HTMLSelectElement | null;
-
-    if (googleTranslate) {
-      googleTranslate.value = language;
-      googleTranslate.dispatchEvent(new Event('change'));
-    } else if (language === 'fr') {
-      window.location.reload();
-    } else {
-      alert(
-        "La traduction automatique n'est pas disponible. Utilisez la fonction Traduire de votre navigateur."
+    if (canvas) {
+      QRCode.toCanvas(
+        canvas,
+        SITE_URL,
+        {
+          width: 260,
+          margin: 3,
+          errorCorrectionLevel: 'H',
+          color: {
+            dark: '#03451f',
+            light: '#ffffff',
+          },
+        },
+        (error) => {
+          if (error) {
+            console.error('Erreur de génération du QR code :', error);
+          }
+        }
       );
     }
-  };
+  }, []);
 
-  React.useEffect(() => {
-    if (document.getElementById('lipa-google-translate')) return;
+  useEffect(() => {
+    const scriptId = 'google-translate-script';
 
-    (window as any).lipaGoogleTranslateInit = () => {
-      if ((window as any).google?.translate?.TranslateElement) {
-        new (window as any).google.translate.TranslateElement(
+    if (!document.getElementById(scriptId)) {
+      const script = document.createElement('script');
+      script.id = scriptId;
+      script.src =
+        'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+      script.async = true;
+      document.body.appendChild(script);
+    }
+
+    (window as any).googleTranslateElementInit = () => {
+      const google = (window as any).google;
+
+      if (google?.translate?.TranslateElement) {
+        new google.translate.TranslateElement(
           {
             pageLanguage: 'fr',
             autoDisplay: false,
@@ -93,212 +109,374 @@ export default function HomePage({
       }
     };
 
-    const script = document.createElement('script');
-    script.id = 'lipa-google-translate';
-    script.src =
-      'https://translate.google.com/translate_a/element.js?cb=lipaGoogleTranslateInit';
-    script.async = true;
-    document.body.appendChild(script);
-
     return () => {
-      delete (window as any).lipaGoogleTranslateInit;
+      delete (window as any).googleTranslateElementInit;
     };
   }, []);
 
-  React.useEffect(() => {
-    if (!qrCanvasRef.current) return;
+  const changeLanguage = (languageCode: string) => {
+    setSelectedLanguage(languageCode);
 
-    QRCode.toCanvas(qrCanvasRef.current, SITE_URL, {
-      width: 260,
-      margin: 4,
-      errorCorrectionLevel: 'H',
-      color: {
-        dark: '#03451f',
-        light: '#ffffff',
-      },
-    }).catch((error) => {
-      console.error('Erreur de génération du QR code :', error);
-    });
-  }, []);
+    const translateSelect = document.querySelector(
+      '.goog-te-combo'
+    ) as HTMLSelectElement | null;
+
+    if (translateSelect) {
+      translateSelect.value = languageCode;
+      translateSelect.dispatchEvent(new Event('change'));
+    }
+  };
 
   return (
-    <main className="min-h-screen bg-white text-green-950">
+    <>
       <style>{`
         * {
           box-sizing: border-box;
         }
 
+        html {
+          scroll-behavior: smooth;
+        }
+
+        body {
+          margin: 0;
+          font-family: Arial, Helvetica, sans-serif;
+          background: #ffffff;
+          color: #17251c;
+        }
+
+        .lipa-home {
+          width: 100%;
+          min-height: 100vh;
+          overflow: hidden;
+          background: #ffffff;
+        }
+
         .lipa-header {
+          width: 100%;
           min-height: 82px;
-          padding: 14px 5%;
+          padding: 14px 6%;
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 20px;
-          flex-wrap: wrap;
-          background: #fff;
-          border-bottom: 1px solid #e5eee7;
+          background: #ffffff;
+          border-bottom: 1px solid #e9eee9;
         }
 
-        .lipa-logo {
-          color: #075b2b;
-          font-size: 27px;
+        .lipa-brand {
+          display: flex;
+          flex-direction: column;
+          text-decoration: none;
+          color: #064b28;
+          line-height: 1.1;
+          flex-shrink: 0;
+        }
+
+        .lipa-brand strong {
+          font-size: 25px;
           font-weight: 900;
-          line-height: 1;
+          letter-spacing: 1px;
         }
 
-        .lipa-logo small {
-          display: block;
-          color: #d5a900;
-          font-size: 12px;
-          letter-spacing: 4px;
-          margin-top: 7px;
+        .lipa-brand small {
+          margin-top: 5px;
+          color: #c99b35;
+          font-size: 10px;
+          font-weight: 800;
+          letter-spacing: 2px;
         }
 
-        .lipa-menu {
+        .lipa-nav {
           display: flex;
           align-items: center;
-          gap: 25px;
-          flex-wrap: wrap;
+          justify-content: center;
+          gap: 28px;
         }
 
-        .lipa-menu a {
-          color: #075b2b;
+        .lipa-nav a {
+          color: #26392d;
           text-decoration: none;
-          font-size: 16px;
-          font-weight: 900;
-          padding: 10px 4px;
-          display: inline-block;
+          font-size: 14px;
+          font-weight: 700;
+          transition: color 0.2s ease;
         }
 
-        .lipa-menu a:hover {
-          color: #d5a900;
+        .lipa-nav a:hover {
+          color: #c3942c;
         }
 
         .lipa-language {
-          border: 2px solid #087332;
-          border-radius: 25px;
-          padding: 11px 14px;
-          color: #075b2b;
-          background: white;
-          font-weight: 800;
+          min-width: 135px;
+          padding: 10px 12px;
+          border: 1px solid #dce5dd;
+          border-radius: 9px;
+          background: #ffffff;
+          color: #17482b;
+          font-size: 13px;
+          font-weight: 700;
+          outline: none;
           cursor: pointer;
-          max-width: 190px;
         }
 
-        .lipa-button {
-          border: 0;
+        #lipa-translate-widget {
+          display: none;
+        }
+
+        .goog-te-banner-frame,
+        .goog-te-gadget,
+        .goog-te-balloon-frame {
+          display: none !important;
+        }
+
+        body {
+          top: 0 !important;
+        }
+
+        .lipa-hero {
+          width: 100%;
+          padding: 65px 7%;
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          align-items: center;
+          gap: 55px;
+          background:
+            radial-gradient(circle at 85% 15%, rgba(216, 183, 104, 0.14), transparent 30%),
+            linear-gradient(135deg, #f7faf6 0%, #ffffff 60%, #f4f8f2 100%);
+        }
+
+        .lipa-hero-content {
+          max-width: 600px;
+        }
+
+        .lipa-label {
+          display: inline-block;
+          padding: 9px 16px;
           border-radius: 30px;
-          padding: 15px 25px;
+          background: #e8f2e9;
+          color: #07512b;
+          font-size: 12px;
+          font-weight: 800;
+          letter-spacing: 1.2px;
+          text-transform: uppercase;
+        }
+
+        .lipa-hero h1 {
+          margin: 23px 0 18px;
+          color: #073e23;
+          font-size: clamp(36px, 5vw, 59px);
+          line-height: 1.12;
+          font-weight: 900;
+          letter-spacing: -1.5px;
+        }
+
+        .lipa-hero h1 span {
+          color: #c4942d;
+        }
+
+        .lipa-hero-description {
+          max-width: 530px;
+          margin: 0;
+          color: #536258;
+          font-size: 17px;
+          line-height: 1.8;
+        }
+
+        .lipa-hero-buttons {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 14px;
+          margin-top: 32px;
+        }
+
+        .lipa-button-primary,
+        .lipa-button-secondary {
+          min-height: 52px;
+          padding: 0 25px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 10px;
           font-size: 15px;
           font-weight: 800;
           cursor: pointer;
-          transition: .2s;
+          transition: all 0.2s ease;
         }
 
-        .lipa-green {
-          background: #087332;
-          color: white;
+        .lipa-button-primary {
+          border: 2px solid #07512b;
+          background: #07512b;
+          color: #ffffff;
+          box-shadow: 0 8px 20px rgba(7, 81, 43, 0.16);
         }
 
-        .lipa-green:hover {
-          background: #03491e;
+        .lipa-button-primary:hover {
+          background: #04391e;
+          border-color: #04391e;
+          transform: translateY(-2px);
         }
 
-        .lipa-yellow {
-          background: #f4c900;
-          color: #143a20;
+        .lipa-button-secondary {
+          border: 2px solid #07512b;
+          background: #ffffff;
+          color: #07512b;
         }
 
-        .lipa-yellow:hover {
-          background: #dfb400;
+        .lipa-button-secondary:hover {
+          background: #edf5ee;
+          transform: translateY(-2px);
         }
 
-        .lipa-main-image {
+        .lipa-hero-image-wrap {
           width: 100%;
-          background: #03451f;
-        }
-
-        .lipa-main-image img {
-          display: block;
-          width: 100%;
-          height: auto;
-          object-fit: contain;
-        }
-
-        .lipa-welcome {
-          padding: 55px 20px;
-          text-align: center;
-          background: #fff;
-        }
-
-        .lipa-welcome h1 {
-          color: #075b2b;
-          font-size: clamp(27px, 4vw, 42px);
-          font-weight: 900;
-          margin: 0 0 15px;
-        }
-
-        .lipa-welcome p {
-          color: #52675a;
-          font-size: 17px;
-          line-height: 1.7;
-          margin: 0 auto 28px;
-          max-width: 650px;
-        }
-
-        .lipa-actions {
           display: flex;
           justify-content: center;
           align-items: center;
-          gap: 15px;
-          flex-wrap: wrap;
+        }
+
+        .lipa-hero-image {
+          display: block;
+          width: 100%;
+          max-width: 570px;
+          height: auto;
+          object-fit: contain;
+          border-radius: 22px;
+          box-shadow: 0 22px 55px rgba(18, 53, 31, 0.16);
         }
 
         .lipa-benefits {
-          display: grid;
-          grid-template-columns: repeat(4, 1fr);
-          gap: 18px;
-          padding: 35px 5%;
-          background: #f3f8f3;
+          padding: 75px 7%;
+          background: #ffffff;
         }
 
-        .lipa-benefit {
-          background: white;
-          padding: 25px 18px;
-          border: 1px solid #e0eadf;
-          border-radius: 16px;
+        .lipa-section-heading {
+          max-width: 720px;
+          margin: 0 auto 42px;
           text-align: center;
         }
 
-        .lipa-benefit h2 {
-          color: #087332;
-          font-size: 18px;
-          margin: 0 0 10px;
+        .lipa-section-heading span {
+          color: #bd902d;
+          font-size: 12px;
+          font-weight: 900;
+          letter-spacing: 2px;
+          text-transform: uppercase;
         }
 
-        .lipa-benefit p {
-          color: #53645a;
-          font-size: 14px;
-          line-height: 1.6;
+        .lipa-section-heading h2 {
+          margin: 12px 0;
+          color: #073e23;
+          font-size: clamp(28px, 4vw, 40px);
+          font-weight: 900;
+        }
+
+        .lipa-section-heading p {
           margin: 0;
+          color: #68756c;
+          font-size: 15px;
+          line-height: 1.7;
+        }
+
+        .lipa-benefit-grid {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 20px;
+          max-width: 1250px;
+          margin: 0 auto;
+        }
+
+        .lipa-benefit-card {
+          min-height: 210px;
+          padding: 27px 22px;
+          border: 1px solid #e6ede6;
+          border-radius: 16px;
+          background: #ffffff;
+          box-shadow: 0 8px 25px rgba(15, 57, 30, 0.045);
+          transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .lipa-benefit-card:hover {
+          transform: translateY(-5px);
+          box-shadow: 0 15px 35px rgba(15, 57, 30, 0.09);
+        }
+
+        .lipa-benefit-icon {
+          width: 48px;
+          height: 48px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 13px;
+          background: #eaf3eb;
+          color: #07512b;
+          font-size: 24px;
+        }
+
+        .lipa-benefit-card h3 {
+          margin: 19px 0 9px;
+          color: #10452a;
+          font-size: 17px;
+          font-weight: 900;
+        }
+
+        .lipa-benefit-card p {
+          margin: 0;
+          color: #68756c;
+          font-size: 14px;
+          line-height: 1.7;
+        }
+
+        .lipa-about {
+          padding: 75px 7%;
+          background: #f4f8f3;
+        }
+
+        .lipa-about-inner {
+          max-width: 950px;
+          margin: 0 auto;
+          text-align: center;
+        }
+
+        .lipa-about h2 {
+          margin: 0 0 20px;
+          color: #074326;
+          font-size: clamp(27px, 4vw, 39px);
+          font-weight: 900;
+        }
+
+        .lipa-about h2 span {
+          color: #c3942c;
+        }
+
+        .lipa-about p {
+          margin: 0 auto;
+          max-width: 850px;
+          color: #56645a;
+          font-size: 16px;
+          line-height: 1.9;
         }
 
         .lipa-qr-section {
-          padding: 45px 20px;
-          background: #f3f8f3;
-          text-align: center;
+          width: 100%;
+          padding: 65px 20px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: #ffffff;
         }
 
         .lipa-qr-card {
-          display: inline-block;
-          max-width: 340px;
           width: 100%;
-          padding: 25px;
-          background: #ffffff;
-          border: 1px solid #e0eadf;
+          max-width: 350px;
+          padding: 28px 24px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          border: 1px solid #e4ebe4;
           border-radius: 20px;
-          box-shadow: 0 10px 30px rgba(3, 69, 31, 0.10);
+          background: #ffffff;
+          box-shadow: 0 12px 35px rgba(7, 63, 34, 0.09);
         }
 
         .lipa-qr-card canvas {
@@ -306,235 +484,369 @@ export default function HomePage({
           width: 260px;
           max-width: 100%;
           height: auto;
-          margin: 0 auto;
+          image-rendering: pixelated;
+        }
+
+        .lipa-qr-text {
+          margin: 16px 0 0;
+          color: #03451f;
+          font-size: 20px;
+          font-weight: 900;
+          letter-spacing: 2px;
+          text-align: center;
         }
 
         .lipa-footer {
-          background: #03451f;
-          color: white;
-          text-align: center;
-          padding: 35px 15px;
-          line-height: 1.9;
+          padding: 42px 7% 25px;
+          background: #063c22;
+          color: #ffffff;
         }
 
-        .lipa-footer strong {
-          color: #f4c900;
-          font-size: 17px;
+        .lipa-footer-inner {
+          max-width: 1250px;
+          margin: 0 auto;
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 35px;
+          flex-wrap: wrap;
         }
 
-        .lipa-phone {
-          display: inline-block;
-          color: #f4c900;
-          font-size: 18px;
+        .lipa-footer-brand strong {
+          display: block;
+          font-size: 23px;
           font-weight: 900;
+          letter-spacing: 1px;
+        }
+
+        .lipa-footer-brand span {
+          display: block;
+          margin-top: 7px;
+          color: #e2bd63;
+          font-size: 11px;
+          font-weight: 800;
+          letter-spacing: 2px;
+        }
+
+        .lipa-footer p {
+          max-width: 350px;
+          color: #d5e2d8;
+          font-size: 14px;
+          line-height: 1.7;
+        }
+
+        .lipa-footer a {
+          color: #ffffff;
           text-decoration: none;
-          margin: 5px 0;
-          overflow-wrap: anywhere;
         }
 
-        .lipa-phone:hover {
-          text-decoration: underline;
+        .lipa-footer a:hover {
+          color: #e2bd63;
         }
 
-        #lipa-translate-widget {
-          display: none;
+        .lipa-footer-bottom {
+          max-width: 1250px;
+          margin: 30px auto 0;
+          padding-top: 20px;
+          border-top: 1px solid rgba(255, 255, 255, 0.17);
+          color: #c8d7cc;
+          font-size: 12px;
+          text-align: center;
         }
 
-        @media (max-width: 750px) {
+        @media (max-width: 950px) {
           .lipa-header {
-            justify-content: center;
-            text-align: center;
+            padding: 15px 4%;
           }
 
-          .lipa-menu {
-            justify-content: center;
+          .lipa-nav {
             gap: 15px;
           }
 
-          .lipa-menu a {
-            font-size: 14px;
-            font-weight: 900;
+          .lipa-hero {
+            padding: 55px 5%;
+            gap: 30px;
           }
 
-          .lipa-benefits {
+          .lipa-benefit-grid {
             grid-template-columns: repeat(2, 1fr);
-            padding: 25px 15px;
-            gap: 12px;
           }
         }
 
-        @media (max-width: 450px) {
-          .lipa-benefits {
-            grid-template-columns: 1fr;
+        @media (max-width: 700px) {
+          .lipa-header {
+            flex-wrap: wrap;
+            justify-content: space-between;
+            padding: 15px 5%;
           }
 
-          .lipa-logo {
-            font-size: 23px;
+          .lipa-brand strong {
+            font-size: 21px;
           }
 
-          .lipa-actions {
-            flex-direction: column;
-          }
-
-          .lipa-actions button {
+          .lipa-nav {
             width: 100%;
-            max-width: 330px;
-          }
-
-          .lipa-menu {
+            order: 3;
+            justify-content: space-between;
             gap: 10px;
+            padding-top: 12px;
+            border-top: 1px solid #edf0ed;
           }
 
-          .lipa-menu a {
-            font-size: 13px;
-            padding: 7px 3px;
+          .lipa-nav a {
+            font-size: 12px;
           }
 
-          .lipa-qr-card {
-            padding: 20px;
+          .lipa-language {
+            min-width: 115px;
+            max-width: 145px;
+            font-size: 12px;
+          }
+
+          .lipa-hero {
+            grid-template-columns: 1fr;
+            padding: 42px 6%;
+            gap: 35px;
+          }
+
+          .lipa-hero-content {
+            text-align: center;
+            margin: 0 auto;
+          }
+
+          .lipa-hero-description {
+            margin: 0 auto;
+            font-size: 15px;
+          }
+
+          .lipa-hero-buttons {
+            justify-content: center;
+          }
+
+          .lipa-hero-image {
+            max-width: 520px;
+          }
+
+          .lipa-benefits,
+          .lipa-about {
+            padding: 55px 6%;
+          }
+
+          .lipa-benefit-grid {
+            grid-template-columns: 1fr;
+            gap: 15px;
+          }
+
+          .lipa-benefit-card {
+            min-height: auto;
+          }
+
+          .lipa-footer-inner {
+            flex-direction: column;
+            gap: 20px;
+          }
+        }
+
+        @media (max-width: 380px) {
+          .lipa-nav {
+            gap: 7px;
+          }
+
+          .lipa-nav a {
+            font-size: 11px;
+          }
+
+          .lipa-hero h1 {
+            font-size: 34px;
+          }
+
+          .lipa-button-primary,
+          .lipa-button-secondary {
+            width: 100%;
           }
         }
       `}</style>
 
-      <div id="lipa-translate-widget" />
+      <main className="lipa-home">
+        <header className="lipa-header">
+          <a href="#accueil" className="lipa-brand">
+            <strong>LIPA AFRICAN</strong>
+            <small>ALL FOR ONE APP</small>
+          </a>
 
-      <header className="lipa-header">
-        <div className="lipa-logo">
-          LIPA AFRICAN
-          <small>ALL FOR ONE APP</small>
-        </div>
+          <nav className="lipa-nav">
+            <a href="#accueil">Accueil</a>
+            <a href="#solutions">Nos solutions</a>
+            <a href="#apropos">À propos</a>
+            <a href="/support">Support</a>
+          </nav>
 
-        <nav className="lipa-menu">
-          <a href="#accueil">Accueil</a>
-          <a href="#solutions">Nos solutions</a>
-          <a href="#apropos">À propos</a>
-          <a href="#support">Support</a>
-        </nav>
-
-        <select
-          className="lipa-language"
-          value={selectedLanguage}
-          onChange={(event) => changeLanguage(event.target.value)}
-          aria-label="Choisir la langue"
-        >
-          {languages.map((language) => (
-            <option key={language.code} value={language.code}>
-              🌍 {language.name}
-            </option>
-          ))}
-        </select>
-      </header>
-
-      <section id="accueil" className="lipa-main-image">
-        <img
-          src="/images/lipa-photo-principale.webp"
-          alt="Présentation de LIPA AFRICAN par son fondateur"
-        />
-      </section>
-
-      <section className="lipa-welcome">
-        <h1>Bienvenue sur LIPA AFRICAN</h1>
-
-        <p>
-          Votre argent. Votre activité. Votre avenir.
-          Découvrez une nouvelle expérience de paiement
-          pensée pour l'Afrique.
-        </p>
-
-        <div className="lipa-actions">
-          <button
-            className="lipa-button lipa-yellow"
-            onClick={onCreateAccount}
+          <select
+            className="lipa-language"
+            value={selectedLanguage}
+            onChange={(event) => changeLanguage(event.target.value)}
+            aria-label="Choisir la langue"
           >
-            Créer un compte
-          </button>
+            {languages.map((language) => (
+              <option key={language.code} value={language.code}>
+                {language.name}
+              </option>
+            ))}
+          </select>
 
-          <button
-            className="lipa-button lipa-green"
-            onClick={onLogin}
-          >
-            Tu as déjà un compte ? Se connecter
-          </button>
-        </div>
-      </section>
+          <div id="lipa-translate-widget" />
+        </header>
 
-      <section id="solutions" className="lipa-benefits">
-        <article className="lipa-benefit">
-          <h2>Pour les artistes</h2>
-          <p>
-            Recevez les paiements de vos fans grâce
-            à votre lien de paiement.
-          </p>
-        </article>
+        <section className="lipa-hero" id="accueil">
+          <div className="lipa-hero-content">
+            <span className="lipa-label">
+              La plateforme digitale africaine
+            </span>
 
-        <article className="lipa-benefit">
-          <h2>Pour les entrepreneurs</h2>
-          <p>
-            Développez votre activité et facilitez
-            les paiements de vos clients.
-          </p>
-        </article>
+            <h1>
+              Bienvenue sur <span>LIPA AFRICAN</span>
+            </h1>
 
-        <article className="lipa-benefit">
-          <h2>Pour les commerçants</h2>
-          <p>
-            Présentez vos solutions de paiement
-            simplement à vos clients.
-          </p>
-        </article>
+            <p className="lipa-hero-description">
+              Une plateforme conçue pour simplifier les paiements et
+              accompagner les artistes, entrepreneurs et commerçants
+              africains dans leurs activités.
+            </p>
 
-        <article className="lipa-benefit">
-          <h2>Pour tous les utilisateurs</h2>
-          <p>
-            Découvrez une expérience simple
-            et accessible.
-          </p>
-        </article>
-      </section>
+            <div className="lipa-hero-buttons">
+              <button
+                type="button"
+                className="lipa-button-primary"
+                onClick={onCreateAccount}
+              >
+                Créer un compte
+              </button>
 
-      <section id="apropos" className="lipa-welcome">
-        <h1>LIPA AFRICAN ALL FOR ONE APP</h1>
+              <button
+                type="button"
+                className="lipa-button-secondary"
+                onClick={onLogin}
+              >
+                Se connecter
+              </button>
+            </div>
+          </div>
 
-        <p>
-          Une plateforme conçue pour accompagner
-          les artistes, les entrepreneurs et les
-          commerçants africains.
-        </p>
-      </section>
+          <div className="lipa-hero-image-wrap">
+            <img
+              src="/images/lipa-photo-principale.webp"
+              alt="Présentation de LIPA AFRICAN"
+              className="lipa-hero-image"
+            />
+          </div>
+        </section>
 
-      <section className="lipa-qr-section">
-        <div className="lipa-qr-card">
-          <canvas
-            ref={qrCanvasRef}
-            aria-label="QR code pour accéder au site LIPA AFRICAN"
-          />
-        </div>
-      </section>
+        <section className="lipa-benefits" id="solutions">
+          <div className="lipa-section-heading">
+            <span>Nos solutions</span>
+            <h2>Une seule plateforme, plusieurs possibilités</h2>
+            <p>
+              LIPA AFRICAN accompagne les professionnels et les créateurs
+              dans la gestion de leurs activités et de leurs paiements.
+            </p>
+          </div>
 
-      <footer id="support" className="lipa-footer">
-        <strong>LIPA AFRICAN ALL FOR ONE APP</strong>
-        <br />
+          <div className="lipa-benefit-grid">
+            <article className="lipa-benefit-card">
+              <div className="lipa-benefit-icon">🎤</div>
+              <h3>Pour les artistes</h3>
+              <p>
+                Recevez le soutien de vos fans et partagez vos liens de
+                paiement simplement.
+              </p>
+            </article>
 
-        Support et assistance
-        <br />
+            <article className="lipa-benefit-card">
+              <div className="lipa-benefit-icon">🏪</div>
+              <h3>Pour les commerçants</h3>
+              <p>
+                Facilitez les paiements de vos clients et développez
+                votre activité.
+              </p>
+            </article>
 
-        Adresse e-mail :
-        <br />
+            <article className="lipa-benefit-card">
+              <div className="lipa-benefit-icon">💼</div>
+              <h3>Pour les entrepreneurs</h3>
+              <p>
+                Disposez d'un espace pour accompagner et organiser
+                vos activités professionnelles.
+              </p>
+            </article>
 
-        <a
-          className="lipa-phone"
-          href="mailto:support.lipaafrican@gmail.com"
-        >
-          support.lipaafrican@gmail.com
-        </a>
+            <article className="lipa-benefit-card">
+              <div className="lipa-benefit-icon">🌍</div>
+              <h3>Pour tous</h3>
+              <p>
+                Une expérience pensée pour connecter les utilisateurs
+                et faciliter les échanges en Afrique.
+              </p>
+            </article>
+          </div>
+        </section>
 
-        <br />
+        <section className="lipa-about" id="apropos">
+          <div className="lipa-about-inner">
+            <h2>
+              LIPA AFRICAN — <span>ALL FOR ONE APP</span>
+            </h2>
 
-        Ensemble, faisons grandir l'Afrique !
-        <br />
+            <p>
+              LIPA AFRICAN est une plateforme digitale qui ambitionne de
+              faciliter les paiements et de rapprocher les artistes,
+              commerçants, entrepreneurs et leurs clients. Notre objectif
+              est de proposer une expérience simple, accessible et adaptée
+              aux besoins du marché africain.
+            </p>
+          </div>
+        </section>
 
-        © 2026 LIPA AFRICAN. Tous droits réservés.
-      </footer>
-    </main>
+        <section className="lipa-qr-section">
+          <div className="lipa-qr-card">
+            <canvas
+              ref={qrCanvasRef}
+              aria-label="QR code pour accéder au site LIPA AFRICAN"
+            />
+            <p className="lipa-qr-text">ALL FOR ONE APP</p>
+          </div>
+        </section>
+
+        <footer className="lipa-footer">
+          <div className="lipa-footer-inner">
+            <div className="lipa-footer-brand">
+              <strong>LIPA AFRICAN</strong>
+              <span>ALL FOR ONE APP</span>
+              <p>
+                Une plateforme digitale pour simplifier les paiements
+                et accompagner les activités en Afrique.
+              </p>
+            </div>
+
+            <div>
+              <strong>Contact et assistance</strong>
+              <p>
+                Email :{' '}
+                <a href="mailto:support.lipaafrican@gmail.com">
+                  support.lipaafrican@gmail.com
+                </a>
+              </p>
+              <p>
+                <a href="/support">Contacter le support</a>
+              </p>
+            </div>
+          </div>
+
+          <div className="lipa-footer-bottom">
+            © {new Date().getFullYear()} LIPA AFRICAN.
+            Tous droits réservés.
+          </div>
+        </footer>
+      </main>
+    </>
   );
 }
