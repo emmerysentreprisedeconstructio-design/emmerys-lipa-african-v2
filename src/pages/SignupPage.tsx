@@ -315,6 +315,12 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
         <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
           <div className="h-1.5 bg-[#0A3B2C]" />
 
+          <div className="p-5 pb-0 sm:px-9 sm:pt-9">
+            <h2 className="mt-2 border-b border-gray-200 pb-3 text-base font-bold text-gray-900">
+              Informations d'inscription
+            </h2>
+          </div>
+
           <form
             onSubmit={handleSubmit}
             noValidate
@@ -328,11 +334,7 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
               </div>
 
               <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
-                <Field
-                  label="Nom et prénoms"
-                  htmlFor="fullName"
-                  error={errors.fullName}
-                >
+                <Field label="Nom et prénoms" htmlFor="fullName" error={errors.fullName}>
                   <input
                     id="fullName"
                     type="text"
@@ -366,11 +368,7 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
                 </Field>
 
                 <div className="sm:col-span-2">
-                  <Field
-                    label="Adresse e-mail"
-                    htmlFor="email"
-                    error={errors.email}
-                  >
+                  <Field label="Adresse e-mail" htmlFor="email" error={errors.email}>
                     <input
                       id="email"
                       type="email"
@@ -386,11 +384,7 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
                   </Field>
                 </div>
 
-                <Field
-                  label="Date de naissance"
-                  htmlFor="birthDate"
-                  error={errors.birthDate}
-                >
+                <Field label="Date de naissance" htmlFor="birthDate" error={errors.birthDate}>
                   <input
                     id="birthDate"
                     type="date"
@@ -404,11 +398,7 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
                   />
                 </Field>
 
-                <Field
-                  label="Genre"
-                  htmlFor="gender"
-                  error={errors.gender}
-                >
+                <Field label="Genre" htmlFor="gender" error={errors.gender}>
                   <select
                     id="gender"
                     value={form.gender}
@@ -428,18 +418,12 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
 
             <section className="mb-9">
               <div className="mb-5 border-b border-gray-200 pb-3">
-                <h2 className="text-base font-bold text-gray-900">
-                  Coordonnées
-                </h2>
+                <h2 className="text-base font-bold text-gray-900">Coordonnées</h2>
               </div>
 
               <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
                 <div className="sm:col-span-2">
-                  <Field
-                    label="Pays de résidence"
-                    htmlFor="countryCode"
-                    error={errors.countryCode}
-                  >
+                  <Field label="Pays de résidence" htmlFor="countryCode" error={errors.countryCode}>
                     <select
                       id="countryCode"
                       autoComplete="country"
@@ -459,11 +443,7 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
                 </div>
 
                 <div className="sm:col-span-2">
-                  <Field
-                    label="Numéro de téléphone"
-                    htmlFor="phone"
-                    error={errors.phone}
-                  >
+                  <Field label="Numéro de téléphone" htmlFor="phone" error={errors.phone}>
                     <div className="flex gap-2">
                       <span className="flex min-w-[110px] items-center justify-center rounded-md border border-gray-300 bg-gray-50 px-3 text-sm font-semibold text-gray-700">
                         {country?.flag} {country?.dial}
@@ -489,17 +469,11 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
 
             <section className="mb-8">
               <div className="mb-5 border-b border-gray-200 pb-3">
-                <h2 className="text-base font-bold text-gray-900">
-                  Sécurité du compte
-                </h2>
+                <h2 className="text-base font-bold text-gray-900">Sécurité du compte</h2>
               </div>
 
               <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
-                <Field
-                  label="Mot de passe"
-                  htmlFor="password"
-                  error={errors.password}
-                >
+                <Field label="Mot de passe" htmlFor="password" error={errors.password}>
                   <div className="relative">
                     <input
                       id="password"
@@ -555,68 +529,27 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
             <div className="mb-6 border-t border-gray-200 pt-5">
               <p className="text-center text-xs leading-6 text-gray-500">
                 En créant votre compte, vous acceptez nos{' '}
-                <a
-                  href="/conditions"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold text-[#0A7650] underline"
-                >
+                <a href="/conditions" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#0A7650] underline">
                   Conditions d’utilisation
                 </a>{' '}
                 et notre{' '}
-                <a
-                  href="/confidentialite"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold text-[#0A7650] underline"
-                >
+                <a href="/confidentialite" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#0A7650] underline">
                   Politique de confidentialité
                 </a>.
               </p>
             </div>
 
             <button
-              type="submit"
-              disabled={loading || googleLoading}
-              className="flex w-full items-center justify-center gap-3 rounded-md bg-[#F5B21B] px-6 py-4 text-base font-bold text-[#202020] shadow-sm transition hover:bg-[#E5A20D] focus:outline-none focus:ring-4 focus:ring-[#F5B21B]/30 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {loading ? (
-                'Création de votre compte…'
-              ) : (
-                <>
-                  <svg
-                    className="h-5 w-5"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <rect x="3" y="5" width="18" height="14" rx="2" />
-                    <path d="m3 7 9 6 9-6" />
-                  </svg>
-                  Continuer avec e-mail
-                </>
-              )}
-            </button>
-
-            <button
               type="button"
               onClick={handleGoogleSignup}
               disabled={loading || googleLoading}
-              className="mt-4 flex w-full items-center justify-center gap-3 rounded-md border border-gray-300 bg-white px-6 py-4 text-sm font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-gray-200 disabled:cursor-not-allowed disabled:opacity-60"
+              className="mb-3 flex w-full items-center justify-center gap-3 rounded-md border border-gray-300 bg-white px-6 py-4 text-sm font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-gray-200 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {googleLoading ? (
                 'Connexion à Google…'
               ) : (
                 <>
-                  <svg
-                    className="h-5 w-5"
-                    viewBox="0 0 48 48"
-                    aria-hidden="true"
-                  >
+                  <svg className="h-5 w-5" viewBox="0 0 48 48" aria-hidden="true">
                     <path
                       fill="#EA4335"
                       d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
@@ -637,10 +570,17 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
                       transform="translate(0 -4)"
                     />
                   </svg>
-
                   Continuer avec Google
                 </>
               )}
+            </button>
+
+            <button
+              type="submit"
+              disabled={loading || googleLoading}
+              className="w-full rounded-md bg-[#F5B21B] px-6 py-4 text-base font-bold text-[#202020] shadow-sm transition hover:bg-[#E5A20D] focus:outline-none focus:ring-4 focus:ring-[#F5B21B]/30 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {loading ? 'Création de votre compte…' : 'Continuer avec e-mail'}
             </button>
 
             <p className="mt-5 text-center text-sm text-gray-600">
