@@ -53,6 +53,15 @@ function ageFrom(dateStr: string): number {
   return age;
 }
 
+// Retire le code ISO s'il est inclus dans le nom visible du pays.
+function getCountryDisplayName(name: string, code: string): string {
+  const escapedCode = code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return name
+    .replace(new RegExp(`\\s*\\(?${escapedCode}\\)?\\s*`, 'gi'), ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function validate(form: FormState): Errors {
   const errors: Errors = {};
 
@@ -80,13 +89,8 @@ function validate(form: FormState): Errors {
     }
   }
 
-  if (!form.gender) {
-    errors.gender = 'Choisis ton genre.';
-  }
-
-  if (!form.countryCode) {
-    errors.countryCode = 'Choisis ton pays.';
-  }
+  if (!form.gender) errors.gender = 'Choisis ton genre.';
+  if (!form.countryCode) errors.countryCode = 'Choisis ton pays.';
 
   const phoneDigits = form.phone.replace(/\D/g, '');
 
@@ -224,15 +228,8 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
     }
   }
 
-  const sectionTitle =
-    'mb-5 flex items-center gap-3 border-b border-gray-200 pb-3';
-
-  const numberStyle =
-    'flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0A3B2C] text-sm font-bold text-white';
-
   return (
     <main className="min-h-screen bg-[#F5F6F7] text-[#222222]">
-      {/* En-tête */}
       <header className="border-b border-gray-200 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
           <div className="flex items-center gap-2">
@@ -266,7 +263,6 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
         </div>
       </header>
 
-      {/* Contenu principal */}
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
         <div className="mb-7 text-center">
           <p className="mb-3 text-xs font-bold uppercase tracking-[2px] text-[#0A7650]">
@@ -283,7 +279,6 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
           </p>
         </div>
 
-        {/* Formulaire */}
         <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
           <div className="h-1.5 bg-[#0A3B2C]" />
 
@@ -292,19 +287,11 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
             noValidate
             className="p-5 sm:p-9"
           >
-            {/* Informations personnelles */}
             <section className="mb-9">
-              <div className={sectionTitle}>
-                <span className={numberStyle}>1</span>
-
-                <div>
-                  <h2 className="text-base font-bold text-gray-900">
-                    Informations personnelles
-                  </h2>
-                  <p className="mt-1 text-xs text-gray-500">
-                    Renseignez vos informations exactes.
-                  </p>
-                </div>
+              <div className="mb-5 border-b border-gray-200 pb-3">
+                <h2 className="text-base font-bold text-gray-900">
+                  Informations personnelles
+                </h2>
               </div>
 
               <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
@@ -317,14 +304,11 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
                     id="fullName"
                     type="text"
                     autoComplete="name"
-                    placeholder="Ex : Jean Muyumba"
+                    placeholder="Emmerys muyumba"
                     value={form.fullName}
                     onChange={(e) => update('fullName')(e.target.value)}
                     aria-invalid={Boolean(errors.fullName)}
-                    aria-describedby={describedBy(
-                      'fullName',
-                      Boolean(errors.fullName)
-                    )}
+                    aria-describedby={describedBy('fullName', Boolean(errors.fullName))}
                     className={inputClass(Boolean(errors.fullName))}
                   />
                 </Field>
@@ -339,14 +323,11 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
                     id="username"
                     type="text"
                     autoComplete="username"
-                    placeholder="Ex : Jean Business"
+                    placeholder="Emmerys business"
                     value={form.username}
                     onChange={(e) => update('username')(e.target.value)}
                     aria-invalid={Boolean(errors.username)}
-                    aria-describedby={describedBy(
-                      'username',
-                      Boolean(errors.username)
-                    )}
+                    aria-describedby={describedBy('username', Boolean(errors.username))}
                     className={inputClass(Boolean(errors.username))}
                   />
                 </Field>
@@ -366,10 +347,7 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
                       value={form.email}
                       onChange={(e) => update('email')(e.target.value)}
                       aria-invalid={Boolean(errors.email)}
-                      aria-describedby={describedBy(
-                        'email',
-                        Boolean(errors.email)
-                      )}
+                      aria-describedby={describedBy('email', Boolean(errors.email))}
                       className={inputClass(Boolean(errors.email))}
                     />
                   </Field>
@@ -388,10 +366,7 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
                     value={form.birthDate}
                     onChange={(e) => update('birthDate')(e.target.value)}
                     aria-invalid={Boolean(errors.birthDate)}
-                    aria-describedby={describedBy(
-                      'birthDate',
-                      Boolean(errors.birthDate)
-                    )}
+                    aria-describedby={describedBy('birthDate', Boolean(errors.birthDate))}
                     className={inputClass(Boolean(errors.birthDate))}
                   />
                 </Field>
@@ -404,14 +379,9 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
                   <select
                     id="gender"
                     value={form.gender}
-                    onChange={(e) =>
-                      update('gender')(e.target.value as Gender)
-                    }
+                    onChange={(e) => update('gender')(e.target.value as Gender)}
                     aria-invalid={Boolean(errors.gender)}
-                    aria-describedby={describedBy(
-                      'gender',
-                      Boolean(errors.gender)
-                    )}
+                    aria-describedby={describedBy('gender', Boolean(errors.gender))}
                     className={inputClass(Boolean(errors.gender))}
                   >
                     <option value="">Sélectionner</option>
@@ -423,19 +393,11 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
               </div>
             </section>
 
-            {/* Coordonnées */}
             <section className="mb-9">
-              <div className={sectionTitle}>
-                <span className={numberStyle}>2</span>
-
-                <div>
-                  <h2 className="text-base font-bold text-gray-900">
-                    Coordonnées
-                  </h2>
-                  <p className="mt-1 text-xs text-gray-500">
-                    Indiquez votre pays et votre numéro de téléphone.
-                  </p>
-                </div>
+              <div className="mb-5 border-b border-gray-200 pb-3">
+                <h2 className="text-base font-bold text-gray-900">
+                  Coordonnées
+                </h2>
               </div>
 
               <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
@@ -449,19 +411,14 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
                       id="countryCode"
                       autoComplete="country"
                       value={form.countryCode}
-                      onChange={(e) =>
-                        update('countryCode')(e.target.value)
-                      }
+                      onChange={(e) => update('countryCode')(e.target.value)}
                       aria-invalid={Boolean(errors.countryCode)}
-                      aria-describedby={describedBy(
-                        'countryCode',
-                        Boolean(errors.countryCode)
-                      )}
+                      aria-describedby={describedBy('countryCode', Boolean(errors.countryCode))}
                       className={inputClass(Boolean(errors.countryCode))}
                     >
                       {COUNTRIES.map((item) => (
                         <option key={item.code} value={item.code}>
-                          {item.flag} {item.name} ({item.dial})
+                          {item.flag} {getCountryDisplayName(item.name, item.code)} ({item.dial})
                         </option>
                       ))}
                     </select>
@@ -488,10 +445,7 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
                         value={form.phone}
                         onChange={(e) => update('phone')(e.target.value)}
                         aria-invalid={Boolean(errors.phone)}
-                        aria-describedby={describedBy(
-                          'phone',
-                          Boolean(errors.phone)
-                        )}
+                        aria-describedby={describedBy('phone', Boolean(errors.phone))}
                         className={inputClass(Boolean(errors.phone))}
                       />
                     </div>
@@ -500,19 +454,11 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
               </div>
             </section>
 
-            {/* Sécurité */}
             <section className="mb-8">
-              <div className={sectionTitle}>
-                <span className={numberStyle}>3</span>
-
-                <div>
-                  <h2 className="text-base font-bold text-gray-900">
-                    Sécurité du compte
-                  </h2>
-                  <p className="mt-1 text-xs text-gray-500">
-                    Choisissez un mot de passe personnel et sécurisé.
-                  </p>
-                </div>
+              <div className="mb-5 border-b border-gray-200 pb-3">
+                <h2 className="text-base font-bold text-gray-900">
+                  Sécurité du compte
+                </h2>
               </div>
 
               <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
@@ -530,20 +476,13 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
                       value={form.password}
                       onChange={(e) => update('password')(e.target.value)}
                       aria-invalid={Boolean(errors.password)}
-                      aria-describedby={describedBy(
-                        'password',
-                        Boolean(errors.password)
-                      )}
-                      className={`${inputClass(
-                        Boolean(errors.password)
-                      )} pr-24`}
+                      aria-describedby={describedBy('password', Boolean(errors.password))}
+                      className={`${inputClass(Boolean(errors.password))} pr-24`}
                     />
 
                     <button
                       type="button"
-                      onClick={() =>
-                        setShowPassword((visible) => !visible)
-                      }
+                      onClick={() => setShowPassword((visible) => !visible)}
                       className="absolute inset-y-0 right-2 my-auto h-9 rounded px-3 text-xs font-semibold text-[#0A3B2C] hover:bg-gray-100"
                     >
                       {showPassword ? 'Masquer' : 'Afficher'}
@@ -562,23 +501,15 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
                     autoComplete="new-password"
                     placeholder="Confirmez votre mot de passe"
                     value={form.confirmPassword}
-                    onChange={(e) =>
-                      update('confirmPassword')(e.target.value)
-                    }
+                    onChange={(e) => update('confirmPassword')(e.target.value)}
                     aria-invalid={Boolean(errors.confirmPassword)}
-                    aria-describedby={describedBy(
-                      'confirmPassword',
-                      Boolean(errors.confirmPassword)
-                    )}
-                    className={inputClass(
-                      Boolean(errors.confirmPassword)
-                    )}
+                    aria-describedby={describedBy('confirmPassword', Boolean(errors.confirmPassword))}
+                    className={inputClass(Boolean(errors.confirmPassword))}
                   />
                 </Field>
               </div>
             </section>
 
-            {/* Erreur générale */}
             {errors.form && (
               <p
                 role="alert"
@@ -588,7 +519,6 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
               </p>
             )}
 
-            {/* Conditions */}
             <div className="mb-6 border-t border-gray-200 pt-5">
               <p className="text-center text-xs leading-6 text-gray-500">
                 En créant votre compte, vous acceptez nos{' '}
@@ -608,12 +538,10 @@ export default function SignupPage({ onGoToLogin }: SignupPageProps) {
                   className="font-semibold text-[#0A7650] underline"
                 >
                   Politique de confidentialité
-                </a>
-                .
+                </a>.
               </p>
             </div>
 
-            {/* Bouton principal */}
             <button
               type="submit"
               disabled={loading}
