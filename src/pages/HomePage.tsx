@@ -106,12 +106,11 @@ export default function HomePage({
   }, []);
 
   React.useEffect(() => {
-    const canvas = qrCanvasRef.current;
-    if (!canvas) return;
+    if (!qrCanvasRef.current) return;
 
-    QRCode.toCanvas(canvas, SITE_URL, {
-      width: 240,
-      margin: 3,
+    QRCode.toCanvas(qrCanvasRef.current, SITE_URL, {
+      width: 260,
+      margin: 4,
       errorCorrectionLevel: 'H',
       color: {
         dark: '#03451f',
@@ -146,6 +145,14 @@ export default function HomePage({
           font-size: 27px;
           font-weight: 900;
           line-height: 1;
+        }
+
+        .lipa-logo small {
+          display: block;
+          color: #d5a900;
+          font-size: 12px;
+          letter-spacing: 4px;
+          margin-top: 7px;
         }
 
         .lipa-menu {
@@ -278,57 +285,28 @@ export default function HomePage({
         }
 
         .lipa-qr-section {
+          padding: 45px 20px;
           background: #f3f8f3;
-          padding: 55px 20px;
           text-align: center;
         }
 
         .lipa-qr-card {
-          max-width: 360px;
-          margin: 0 auto;
-          padding: 30px 22px;
-          background: white;
+          display: inline-block;
+          max-width: 340px;
+          width: 100%;
+          padding: 25px;
+          background: #ffffff;
           border: 1px solid #e0eadf;
-          border-radius: 22px;
-          box-shadow: 0 12px 35px rgba(3, 69, 31, 0.10);
+          border-radius: 20px;
+          box-shadow: 0 10px 30px rgba(3, 69, 31, 0.10);
         }
 
-        .lipa-qr-title {
-          color: #075b2b;
-          font-size: 22px;
-          font-weight: 900;
-          margin: 0 0 10px;
-        }
-
-        .lipa-qr-description {
-          color: #53645a;
-          font-size: 14px;
-          line-height: 1.6;
-          margin: 0 0 22px;
-        }
-
-        .lipa-qr-frame {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          padding: 12px;
-          background: white;
-          border: 2px solid #e0eadf;
-          border-radius: 15px;
-        }
-
-        .lipa-qr-frame canvas {
+        .lipa-qr-card canvas {
           display: block;
+          width: 260px;
           max-width: 100%;
           height: auto;
-        }
-
-        .lipa-qr-slogan {
-          color: #075b2b;
-          font-size: 19px;
-          font-weight: 900;
-          letter-spacing: 2px;
-          margin: 18px 0 0;
+          margin: 0 auto;
         }
 
         .lipa-footer {
@@ -337,6 +315,11 @@ export default function HomePage({
           text-align: center;
           padding: 35px 15px;
           line-height: 1.9;
+        }
+
+        .lipa-footer strong {
+          color: #f4c900;
+          font-size: 17px;
         }
 
         .lipa-phone {
@@ -408,7 +391,7 @@ export default function HomePage({
           }
 
           .lipa-qr-card {
-            padding: 25px 15px;
+            padding: 20px;
           }
         }
       `}</style>
@@ -418,6 +401,7 @@ export default function HomePage({
       <header className="lipa-header">
         <div className="lipa-logo">
           LIPA AFRICAN
+          <small>ALL FOR ONE APP</small>
         </div>
 
         <nav className="lipa-menu">
@@ -509,7 +493,7 @@ export default function HomePage({
       </section>
 
       <section id="apropos" className="lipa-welcome">
-        <h1>À propos de LIPA AFRICAN</h1>
+        <h1>LIPA AFRICAN ALL FOR ONE APP</h1>
 
         <p>
           Une plateforme conçue pour accompagner
@@ -520,29 +504,17 @@ export default function HomePage({
 
       <section className="lipa-qr-section">
         <div className="lipa-qr-card">
-          <h2 className="lipa-qr-title">
-            Accédez à LIPA AFRICAN
-          </h2>
-
-          <p className="lipa-qr-description">
-            Scannez ce code avec l'appareil photo
-            de votre téléphone pour visiter notre plateforme.
-          </p>
-
-          <div className="lipa-qr-frame">
-            <canvas
-              ref={qrCanvasRef}
-              aria-label="QR code pour accéder au site LIPA AFRICAN"
-            />
-          </div>
-
-          <p className="lipa-qr-slogan">
-            ALL FOR ONE APP
-          </p>
+          <canvas
+            ref={qrCanvasRef}
+            aria-label="QR code pour accéder au site LIPA AFRICAN"
+          />
         </div>
       </section>
 
       <footer id="support" className="lipa-footer">
+        <strong>LIPA AFRICAN ALL FOR ONE APP</strong>
+        <br />
+
         Support et assistance
         <br />
 
