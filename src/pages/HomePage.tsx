@@ -52,10 +52,16 @@ export default function HomePage({
         }
 
         .lipa-menu a {
-          color: #164b2b;
+          color: #075b2b;
           text-decoration: none;
-          font-size: 14px;
-          font-weight: 700;
+          font-size: 16px;
+          font-weight: 900;
+          padding: 10px 4px;
+          display: inline-block;
+        }
+
+        .lipa-menu a:hover {
+          color: #d5a900;
         }
 
         .lipa-button {
@@ -160,12 +166,26 @@ export default function HomePage({
           background: #03451f;
           color: white;
           text-align: center;
-          padding: 30px 15px;
-          line-height: 1.8;
+          padding: 35px 15px;
+          line-height: 1.9;
         }
 
         .lipa-footer strong {
           color: #f4c900;
+          font-size: 17px;
+        }
+
+        .lipa-phone {
+          display: inline-block;
+          color: #f4c900;
+          font-size: 22px;
+          font-weight: 900;
+          text-decoration: none;
+          margin: 5px 0;
+        }
+
+        .lipa-phone:hover {
+          text-decoration: underline;
         }
 
         @media (max-width: 750px) {
@@ -180,7 +200,8 @@ export default function HomePage({
           }
 
           .lipa-menu a {
-            font-size: 12px;
+            font-size: 14px;
+            font-weight: 900;
           }
 
           .lipa-benefits {
@@ -206,6 +227,15 @@ export default function HomePage({
           .lipa-actions button {
             width: 100%;
             max-width: 330px;
+          }
+
+          .lipa-menu {
+            gap: 10px;
+          }
+
+          .lipa-menu a {
+            font-size: 13px;
+            padding: 7px 3px;
           }
         }
       `}</style>
@@ -301,7 +331,8 @@ export default function HomePage({
         id="apropos"
         className="lipa-welcome"
       >
-        <h1>LIPA AFRICAN</h1>
+        <h1>LIPA AFRICAN — ALL FOR APP</h1>
+
         <p>
           Une plateforme conçue pour accompagner
           les artistes, les entrepreneurs et les
@@ -313,10 +344,27 @@ export default function HomePage({
         id="support"
         className="lipa-footer"
       >
-        <strong>LIPA AFRICAN</strong>
+        <strong>LIPA AFRICAN — ALL FOR APP</strong>
         <br />
+
+        Support et assistance
+        <br />
+
+        Téléphone :
+        <br />
+
+        <a
+          className="lipa-phone"
+          href="tel:+25766773574"
+        >
+          +257 66 77 35 74
+        </a>
+
+        <br />
+
         Ensemble, faisons grandir l'Afrique !
         <br />
+
         © 2026 LIPA AFRICAN. Tous droits réservés.
       </footer>
     </main>
