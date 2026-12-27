@@ -58,11 +58,6 @@ export default function HomePage({
   const changeLanguage = (language: string) => {
     setSelectedLanguage(language);
 
-    if (language === 'fr') {
-      window.location.reload();
-      return;
-    }
-
     const googleTranslate = document.querySelector(
       '.goog-te-combo'
     ) as HTMLSelectElement | null;
@@ -70,22 +65,17 @@ export default function HomePage({
     if (googleTranslate) {
       googleTranslate.value = language;
       googleTranslate.dispatchEvent(new Event('change'));
+    } else if (language === 'fr') {
+      window.location.reload();
     } else {
       alert(
-        "La traduction automatique n'est pas disponible dans ce navigateur. Utilisez la fonction Traduire de votre navigateur."
+        "La traduction automatique n'est pas disponible. Utilisez la fonction Traduire de votre navigateur."
       );
     }
   };
 
   React.useEffect(() => {
     if (document.getElementById('lipa-google-translate')) return;
-
-    const script = document.createElement('script');
-    script.id = 'lipa-google-translate';
-    script.src =
-      'https://translate.google.com/translate_a/element.js?cb=lipaGoogleTranslateInit';
-    script.async = true;
-    document.body.appendChild(script);
 
     (window as any).lipaGoogleTranslateInit = () => {
       if ((window as any).google?.translate?.TranslateElement) {
@@ -98,6 +88,13 @@ export default function HomePage({
         );
       }
     };
+
+    const script = document.createElement('script');
+    script.id = 'lipa-google-translate';
+    script.src =
+      'https://translate.google.com/translate_a/element.js?cb=lipaGoogleTranslateInit';
+    script.async = true;
+    document.body.appendChild(script);
 
     return () => {
       delete (window as any).lipaGoogleTranslateInit;
@@ -355,7 +352,7 @@ export default function HomePage({
       <header className="lipa-header">
         <div className="lipa-logo">
           LIPA AFRICAN
-          <small>ALL FOR APP</small>
+          <small>ALL FOR ONE APP</small>
         </div>
 
         <nav className="lipa-menu">
@@ -447,7 +444,7 @@ export default function HomePage({
       </section>
 
       <section id="apropos" className="lipa-welcome">
-        <h1>LIPA AFRICAN ALL FOR APP</h1>
+        <h1>LIPA AFRICAN — ALL FOR ONE APP</h1>
 
         <p>
           Une plateforme conçue pour accompagner
@@ -457,7 +454,7 @@ export default function HomePage({
       </section>
 
       <footer id="support" className="lipa-footer">
-        <strong>LIPA AFRICAN ALL FOR APP</strong>
+        <strong>LIPA AFRICAN — ALL FOR ONE APP</strong>
         <br />
 
         Support et assistance
