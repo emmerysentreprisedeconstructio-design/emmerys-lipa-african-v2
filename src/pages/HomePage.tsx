@@ -1,15 +1,109 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 
 interface HomePageProps {
   onCreateAccount: () => void;
   onLogin: () => void;
 }
 
+const languages = [
+  { code: 'fr', name: 'Français' },
+  { code: 'en', name: 'English' },
+  { code: 'rn', name: 'Ikirundi' },
+  { code: 'sw', name: 'Kiswahili' },
+  { code: 'rw', name: 'Ikinyarwanda' },
+  { code: 'ln', name: 'Lingála' },
+  { code: 'ar', name: 'العربية' },
+  { code: 'es', name: 'Español' },
+  { code: 'pt', name: 'Português' },
+  { code: 'de', name: 'Deutsch' },
+  { code: 'it', name: 'Italiano' },
+  { code: 'zh-CN', name: '中文' },
+  { code: 'ja', name: '日本語' },
+  { code: 'hi', name: 'हिन्दी' },
+  { code: 'tr', name: 'Türkçe' },
+  { code: 'nl', name: 'Nederlands' },
+  { code: 'ru', name: 'Русский' },
+  { code: 'ko', name: '한국어' },
+  { code: 'id', name: 'Bahasa Indonesia' },
+  { code: 'pl', name: 'Polski' },
+  { code: 'sv', name: 'Svenska' },
+  { code: 'el', name: 'Ελληνικά' },
+  { code: 'he', name: 'עברית' },
+  { code: 'th', name: 'ไทย' },
+  { code: 'vi', name: 'Tiếng Việt' },
+  { code: 'uk', name: 'Українська' },
+  { code: 'fa', name: 'فارسی' },
+  { code: 'am', name: 'አማርኛ' },
+  { code: 'ha', name: 'Hausa' },
+  { code: 'yo', name: 'Yorùbá' },
+  { code: 'zu', name: 'isiZulu' },
+  { code: 'af', name: 'Afrikaans' },
+  { code: 'so', name: 'Soomaali' },
+  { code: 'mg', name: 'Malagasy' },
+  { code: 'sn', name: 'ChiShona' },
+  { code: 'ny', name: 'Chichewa' },
+  { code: 'km', name: 'ខ្មែរ' },
+  { code: 'ne', name: 'नेपाली' },
+  { code: 'bn', name: 'বাংলা' },
+  { code: 'ur', name: 'اردو' }
+];
+
 export default function HomePage({
   onCreateAccount,
   onLogin,
 }: HomePageProps) {
+  const [selectedLanguage, setSelectedLanguage] = useState('fr');
+
+  const changeLanguage = (language: string) => {
+    setSelectedLanguage(language);
+
+    if (language === 'fr') {
+      window.location.reload();
+      return;
+    }
+
+    const googleTranslate = document.querySelector(
+      '.goog-te-combo'
+    ) as HTMLSelectElement | null;
+
+    if (googleTranslate) {
+      googleTranslate.value = language;
+      googleTranslate.dispatchEvent(new Event('change'));
+    } else {
+      alert(
+        "La traduction automatique n'est pas disponible dans ce navigateur. Utilisez la fonction Traduire de votre navigateur."
+      );
+    }
+  };
+
+  React.useEffect(() => {
+    if (document.getElementById('lipa-google-translate')) return;
+
+    const script = document.createElement('script');
+    script.id = 'lipa-google-translate';
+    script.src =
+      'https://translate.google.com/translate_a/element.js?cb=lipaGoogleTranslateInit';
+    script.async = true;
+    document.body.appendChild(script);
+
+    (window as any).lipaGoogleTranslateInit = () => {
+      if ((window as any).google?.translate?.TranslateElement) {
+        new (window as any).google.translate.TranslateElement(
+          {
+            pageLanguage: 'fr',
+            autoDisplay: false,
+          },
+          'lipa-translate-widget'
+        );
+      }
+    };
+
+    return () => {
+      delete (window as any).lipaGoogleTranslateInit;
+    };
+  }, []);
+
   return (
     <main className="min-h-screen bg-white text-green-950">
       <style>{`
@@ -62,6 +156,17 @@ export default function HomePage({
 
         .lipa-menu a:hover {
           color: #d5a900;
+        }
+
+        .lipa-language {
+          border: 2px solid #087332;
+          border-radius: 25px;
+          padding: 11px 14px;
+          color: #075b2b;
+          background: white;
+          font-weight: 800;
+          cursor: pointer;
+          max-width: 190px;
         }
 
         .lipa-button {
@@ -189,6 +294,10 @@ export default function HomePage({
           text-decoration: underline;
         }
 
+        #lipa-translate-widget {
+          display: none;
+        }
+
         @media (max-width: 750px) {
           .lipa-header {
             justify-content: center;
@@ -241,6 +350,8 @@ export default function HomePage({
         }
       `}</style>
 
+      <div id="lipa-translate-widget" />
+
       <header className="lipa-header">
         <div className="lipa-logo">
           LIPA AFRICAN
@@ -253,12 +364,22 @@ export default function HomePage({
           <a href="#apropos">À propos</a>
           <a href="#support">Support</a>
         </nav>
+
+        <select
+          className="lipa-language"
+          value={selectedLanguage}
+          onChange={(event) => changeLanguage(event.target.value)}
+          aria-label="Choisir la langue"
+        >
+          {languages.map((language) => (
+            <option key={language.code} value={language.code}>
+              🌍 {language.name}
+            </option>
+          ))}
+        </select>
       </header>
 
-      <section
-        id="accueil"
-        className="lipa-main-image"
-      >
+      <section id="accueil" className="lipa-main-image">
         <img
           src="/images/lipa-photo-principale.webp"
           alt="Présentation de LIPA AFRICAN par son fondateur"
@@ -291,10 +412,7 @@ export default function HomePage({
         </div>
       </section>
 
-      <section
-        id="solutions"
-        className="lipa-benefits"
-      >
+      <section id="solutions" className="lipa-benefits">
         <article className="lipa-benefit">
           <h2>Pour les artistes</h2>
           <p>
@@ -328,10 +446,7 @@ export default function HomePage({
         </article>
       </section>
 
-      <section
-        id="apropos"
-        className="lipa-welcome"
-      >
+      <section id="apropos" className="lipa-welcome">
         <h1>LIPA AFRICAN ALL FOR APP</h1>
 
         <p>
@@ -341,10 +456,7 @@ export default function HomePage({
         </p>
       </section>
 
-      <footer
-        id="support"
-        className="lipa-footer"
-      >
+      <footer id="support" className="lipa-footer">
         <strong>LIPA AFRICAN ALL FOR APP</strong>
         <br />
 
