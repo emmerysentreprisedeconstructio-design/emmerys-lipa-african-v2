@@ -76,7 +76,8 @@ function validate(form: FormState): Errors {
     if (Number.isNaN(age) || age < 0 || age > 120) {
       errors.birthDate = 'Cette date de naissance n’est pas valide.';
     } else if (age < MIN_AGE) {
-      errors.birthDate = `Tu dois avoir au moins ${MIN_AGE} ans pour créer un compte.`;
+      errors.birthDate =
+        'Tu dois avoir au moins ' + MIN_AGE + ' ans pour créer un compte.';
     }
   }
 
@@ -117,13 +118,4 @@ interface SignupPageProps {
 export default function SignupPage({ onGoToLogin }: SignupPageProps) {
   const [form, setForm] = useState<FormState>(INITIAL);
   const [errors, setErrors] = useState<Errors>({});
-  const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-
-  const country = findCountry(form.countryCode);
-  const today = new Date().toISOString().split('T')[0];
-
-  const update =
-    <K extends keyof FormState>(key: K) =>
-    (value: FormState[K]) => {
-      setForm((previous) => ({ ...previous
+  const [loading
